@@ -58,6 +58,7 @@ try {
   await v.foto('publicando');
   const mem = execFileSync('powershell', ['-NoProfile', '-Command', `$p=${v.hijo.pid};$t=Get-CimInstance Win32_Process;$ids=@($p);do{$n=@($t|?{$_.ParentProcessId -in $ids -and $_.ProcessId -notin $ids -and $_.Name -eq 'msedgewebview2.exe'}|%{$_.ProcessId});$ids+=$n}while($n);'{0:n0} MB el motor, {1:n0} MB con la vista web' -f ((Get-Process -Id $p).PrivateMemorySize64/1MB),((Get-Process -Id $ids|measure PrivateMemorySize64 -Sum).Sum/1MB)`], { encoding: 'utf8' }).trim();
   dice(await v.hasta("/^Hecho en/m.test(document.querySelector('.registro .final')?.textContent)", 90000), 'termina la publicación');
+  if (mal) console.log(await v.js("document.querySelector('.mando')?.innerText + '\\n' + [...document.querySelectorAll('.registro p')].map(p=>p.innerText.replace(/\\s+/g,' ')).join('\\n')"));
   await v.js("document.querySelector('#tab-tarjeta').click()"); await pausa(2500);
   dice(await v.js("(()=>{const f=document.querySelector('.previa iframe');return f.contentDocument.querySelector('.gen .pc-titulo')?.textContent==='Faro' && getComputedStyle(f.contentDocument.querySelector('.gen')).backgroundColor==='rgb(17, 51, 85)' && [...document.querySelectorAll('.vistas img')].every(i=>i.naturalWidth>0||!i.complete)})()"), 'enseña la tarjeta con sus estilos y las capturas');
   await v.foto('tarjeta');
@@ -66,7 +67,8 @@ try {
   dice(!v.errores.length, `sin errores en consola ${v.errores.join(' | ')}`);
   console.log(`     ${mem}`);
   await v.cerrar();
-  // Arranque en frío hasta ver la lista.
+  // Arranque en frío hasta ver la lista. Windows tarda un poco en soltar la vista web anterior.
+  await pausa(4000);
   v = await abrir(datos, 9343); await v.hasta("document.querySelectorAll('#lista li').length>40", 20000); console.log(`     ${v.ms()} ms desde abrir hasta ver los proyectos`); await v.cerrar();
 } catch (e) { dice(false, e.message); }
 finally { recoger(); for (let i = 0; i < 5; i++) { try { rmSync(nueva, { recursive: true, force: true }); break; } catch { await pausa(400); } } }

@@ -116,7 +116,8 @@ pub struct WebLocal { pub carpeta: PathBuf, pub construir: bool, pub entrada: St
 pub fn web_local(ruta: &Path) -> Option<WebLocal> {
     let compila = json(&ruta.join("package.json"))["scripts"]["build"].is_string();
     let da = |carpeta: PathBuf, construir: bool, entrada: &str| Some(WebLocal { carpeta, construir, entrada: entrada.into() });
-    for d in ["dist", "web", "public", "site"] { if ruta.join(d).join("index.html").is_file() { return da(ruta.join(d), d == "dist" && compila, "index.html"); } }
+    // «web» y «site» se hacen a propósito; «dist» puede ser la interfaz de un programa.
+    for d in ["web", "site", "dist", "public"] { if ruta.join(d).join("index.html").is_file() { return da(ruta.join(d), d == "dist" && compila, "index.html"); } }
     if ruta.join("index.html").is_file() { return if compila { da(ruta.join("dist"), true, "index.html") } else { da(ruta.into(), false, "index.html") }; }
     let paginas: Vec<String> = nombres(ruta).into_iter().filter(|f| f.to_lowercase().ends_with(".html")).collect();
     if paginas.len() == 1 { da(ruta.into(), false, &paginas[0]) } else { None }

@@ -1,6 +1,6 @@
 {
   "name": "publicador",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Dice qué le falta a cada proyecto para estar publicado y lo publica con un botón.",
   "author": "Pedro Gómez",
   "license": "MIT",

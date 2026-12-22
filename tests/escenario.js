@@ -40,6 +40,7 @@ escribe(join(raiz, 'faro', 'README.md'), '# Faro\n\nUna web de prueba para el pa
 escribe(join(raiz, 'faro', 'notas.md'), 'esto no se despliega');
 escribe(join(raiz, 'boya', 'index.html'), PAGINA.replaceAll('Faro', 'Boya'));
 escribe(join(raiz, 'secreta', 'index.html'), PAGINA);
+escribe(join(raiz, 'programa', 'dist', 'index.html'), '<p>interfaz</p>'); escribe(join(raiz, 'programa', 'web', 'index.html'), PAGINA);
 escribe(join(raiz, 'cuesta', 'Cuesta.html'), `${PAGINA}<a href="/#cuesta">Portada</a>`);
 escribe(join(raiz, 'rota', 'index.html'), `${PAGINA}<script src="/assets/app.js"></script>`);
 escribe(join(raiz, 'secreta', 'config.js'), `const k = '${'ghp_'}${'a1B2c3D4e5'.repeat(4)}';`);

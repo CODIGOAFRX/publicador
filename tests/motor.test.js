@@ -18,7 +18,7 @@ async function prueba(nombre, fn) { const t = Date.now(); try { await fn(); bien
 try {
   await prueba('ve lo que falta y no cuenta el portfolio como proyecto', async () => {
     const { proyectos } = await bienDe('revisar');
-    assert.deepEqual(proyectos.map((p) => p.carpeta).sort(), ['boya', 'consola', 'cuesta', 'faro', 'rota', 'secreta']);
+    assert.deepEqual(proyectos.map((p) => p.carpeta).sort(), ['boya', 'consola', 'cuesta', 'faro', 'programa', 'rota', 'secreta']);
     assert.equal(proyectos.find((p) => p.carpeta === 'faro').faltan.length, 5);
     assert.equal(proyectos.find((p) => p.carpeta === 'consola').pasos.demo.estado, 'noaplica');
   });
@@ -69,6 +69,10 @@ try {
   await prueba('despliega un único HTML con otro nombre', async () => {
     const t = await publica('cuesta', ['demo']); assert.equal(t.estado, 'hecho', t.error);
     assert.ok(existsSync(join(nube, 'proyecto', 'cuesta', 'index.html')));
+  });
+  await prueba('entre la página y la interfaz de un programa, despliega la página', async () => {
+    const t = await publica('programa', ['demo']); assert.equal(t.estado, 'hecho', t.error);
+    assert.match(readFileSync(join(nube, 'proyecto', 'programa', 'index.html'), 'utf8'), /<h1>Faro/);
   });
   await prueba('avisa si la web pide archivos a la raíz del dominio', async () => assert.match((await publica('rota', ['demo'])).error, /«\/assets\/app\.js»/));
   await prueba('se puede parar a mitad', async () => {
