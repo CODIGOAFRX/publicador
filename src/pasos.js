@@ -97,7 +97,8 @@ function montarEstatico(p, local, linea) {
   } });
   if (local.entrada) renameSync(join(destino, local.entrada), join(destino, 'index.html'));
   const html = readFileSync(join(destino, 'index.html'), 'utf8');
-  const absoluta = /(?:src|href)=["'](\/(?!\/|proyecto\/)[^"']+)/.exec(html)?.[1];
+  // Sólo archivos: un <a> que lleva a la portada del dominio es un enlace normal.
+  const absoluta = /(?:\ssrc|<link\b[^>]*\shref)=["'](\/(?!\/|proyecto\/)[^"']+)/.exec(html)?.[1];
   if (absoluta) throw new Error(`La web pide «${absoluta}» desde la raíz del dominio y en /proyecto/${p.slug}/ no lo encontraría. Usa rutas relativas (en Vite, base: './').`);
   const rutas = ['pedrogomez.dev', 'www.pedrogomez.dev'].flatMap((h) => ['', '/*'].map((f) => ({ pattern: `${h}/proyecto/${p.slug}${f}`, zone_name: 'pedrogomez.dev' })));
   writeFileSync(join(base, 'wrangler.json'), JSON.stringify({ name: p.slug.toLowerCase(), compatibility_date: '2026-11-02', workers_dev: true, assets: { directory: './sitio', html_handling: 'auto-trailing-slash', not_found_handling: 'none' }, routes: rutas }, null, 2));
