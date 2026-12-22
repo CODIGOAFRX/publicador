@@ -137,7 +137,12 @@ async function demo({ p, ruta, linea, senal }) {
     cambiarProyecto(p.carpeta, { demo: url });
   }
   linea(`Espera a que responda ${url}`);
-  for (let i = 0; i < 20; i++) { if ((await mirarWeb(url, { fresco: true })).viva) { linea('La demo responde'); return; } await pausa(4000, senal); }
+  // Una ruta nueva tarda en llegar a todos los servidores de Cloudflare: una sola respuesta buena no basta.
+  for (let i = 0, buenas = 0; i < 40; i++) {
+    buenas = (await mirarWeb(url, { fresco: true })).viva ? buenas + 1 : 0;
+    if (buenas === 3) { linea('La demo responde'); return; }
+    await pausa(buenas ? 700 : 3000, senal);
+  }
   throw new Error(`Desplegada, pero ${url} no responde todavía. Espera un minuto y vuelve a publicar.`);
 }
 

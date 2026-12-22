@@ -132,7 +132,7 @@ async function revisarUno(carpeta, comun) {
   const web = url ? await mirarWeb(url) : null;
   const local = !worker && !url ? webLocal(ruta) : null;
   pasos.demo = web?.viva ? { estado: 'hecho', nota: url.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), url }
-    : url && (tarjeta || web.codigo !== 404) ? { estado: 'medias', nota: web.codigo ? `La web responde ${web.codigo}` : 'La web no responde', url }
+    : url && (tarjeta || suyo.demo || web.codigo !== 404) ? { estado: 'medias', nota: web.codigo ? `La web responde ${web.codigo}` : 'La web no responde', url }
       : { estado: 'falta', nota: worker ? 'Listo para desplegar en Cloudflare' : local ? 'Tiene una web sin desplegar' : 'Sin web que desplegar', url: null };
   pasos.demo.posible = Boolean(worker || local || url);
   if (!pasos.demo.posible) pasos.demo = { estado: 'noaplica', nota: 'No tiene una web que desplegar', url: null, posible: false };
