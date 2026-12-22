@@ -1,0 +1,71 @@
+{
+ "marea": {
+  "titulo": "Marea",
+  "categoria": "Tablas de mareas",
+  "sub": "Sabe a qué hora se queda sin playa",
+  "texto": "Dibuja la marea del día en tu cala y avisa cuándo empieza a subir. Los cálculos se hacen en el navegador, también sin cobertura.",
+  "datos": [
+   {
+    "nombre": "Cálculo",
+    "valor": "Suma 37 componentes armónicas por puerto."
+   },
+   {
+    "nombre": "Sistema",
+    "valor": "Un service worker guarda el año entero de cada cala."
+   }
+  ],
+  "stack": "TypeScript · Canvas · Service Worker · Vite",
+  "repo": "Tablas de mareas que funcionan sin cobertura.",
+  "app": false,
+  "alts": [
+   "Curva de la marea de hoy"
+  ],
+  "colores": {
+   "fondo": "#06262b",
+   "tinta": "#eefaf6",
+   "acento": "#7be0c3"
+  },
+  "seccion": "productos"
+ },
+ "taller": {
+  "titulo": "Taller",
+  "categoria": "Agenda para un taller de bicis",
+  "sub": "Cada bici, con su avería y su fecha",
+  "texto": "Reúne las reparaciones de la semana en un tablero y avisa al cliente cuando la bici está lista.",
+  "datos": [
+   {
+    "nombre": "Sistema",
+    "valor": "Un Worker con D1 y avisos por correo."
+   }
+  ],
+  "stack": "JavaScript · Cloudflare Workers · D1",
+  "repo": "Agenda de reparaciones para talleres de bicicletas.",
+  "app": false,
+  "alts": [
+   "Tablero de reparaciones"
+  ],
+  "colores": {
+   "fondo": "#f2efe6",
+   "tinta": "#1c1b18",
+   "acento": "#b8431f"
+  },
+  "seccion": "productos"
+ },
+ "muestra": {
+  "titulo": "Proyecto",
+  "categoria": "Proyecto de ejemplo",
+  "sub": "Textos de muestra",
+  "texto": "En la aplicación, aquí van los textos que redacta Claude después de leer el proyecto.",
+  "datos": [],
+  "stack": "JavaScript · HTML · CSS",
+  "repo": "Proyecto de ejemplo.",
+  "app": false,
+  "alts": [],
+  "colores": {
+   "fondo": "#1a1f2b",
+   "tinta": "#e7ecf3",
+   "acento": "#56e3c4"
+  },
+  "seccion": "productos"
+ }
+}

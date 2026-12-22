@@ -1,10 +1,11 @@
 # Publicador
 
-Panel local en Node sin dependencias. Producto: [PRODUCT.md](PRODUCT.md). Aspecto: [DESIGN.md](DESIGN.md). Uso: [README.md](README.md).
+Aplicación de Windows: motor en Rust, interfaz en TypeScript y ventana Tauri. Producto: [PRODUCT.md](PRODUCT.md). Aspecto: [DESIGN.md](DESIGN.md). Estructura: [README.md](README.md).
 
-- **Nunca pulses «Publicar» ni llames a `/api/publicar` en el panel real (4747) para probar**: crea repos públicos y sube el portfolio. Usa `node tests/escenario.js` (4748).
-- `src/revisar.js` averigua el estado; `src/pasos.js` hace cada paso; `src/trabajo.js` los encadena; `src/tarjeta.js` dibuja la tarjeta; `src/capturas.js` maneja Chrome.
+- **Nunca pulses «Publicar» en la aplicación instalada para probar**: crea repos públicos y sube el portfolio. Las pruebas usan `PUBLICADOR_DATOS` con el escenario de `tests/escenario.js`.
+- Compilar aquí: `source scripts/entorno.sh` (la ruta del usuario tiene un espacio y el enlazador no lo admite). Instalador: `npx tauri build`, tarda unos 8 minutos. Sale en `$CARGO_TARGET_DIR/release/bundle/nsis`.
+- Tras cambiar el motor: `cargo build --example motor` y `node tests/motor.test.js`. Tras cambiar la interfaz: `npm run tipos`, `npm run interfaz`, `cargo build` y `node tests/ventana.js`.
+- `web/demo` se genera. Si cambia el dibujo de la tarjeta, ejecuta `node scripts/muestras.mjs`.
 - Los programas externos se lanzan con `orden()` y argumentos en lista. No montes órdenes con texto.
-- `datos/` (ajustes, fichas y demos montadas) no va a Git.
-- `web/demo` es una copia de `ui/`: si cambias la interfaz, ejecuta `node scripts/monta-web.mjs`.
-- Tras cambiar algo: `node tests/motor.test.js` y `node tests/interfaz.js`.
+- El archivo de la versión publicada tiene que llamarse siempre `Instalar-Publicador.exe`: la web enlaza a `releases/latest/download`.
+- Sube la versión en `app/Cargo.toml`, `app/tauri.conf.json` y `package.json` a la vez.

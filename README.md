@@ -1,36 +1,57 @@
 # Publicador
 
-[Página y demo](https://www.pedrogomez.dev/proyecto/publicador/)
+Programa para Windows que te dice qué le falta a cada proyecto para estar publicado y lo publica con un botón: repositorio, demo, capturas, textos y tarjeta en el portfolio.
 
-Panel local que dice qué le falta a cada proyecto de `Documents/code` para estar publicado (repo, demo, capturas, ficha y tarjeta en el portfolio) y hace esos pasos con un botón.
-
-## Abrirlo
-
-Doble clic en `Publicador.cmd`. Abre http://127.0.0.1:4747 en el navegador. Para apagarlo, cierra la ventana negra. No hay nada que instalar: usa Node, `gh`, `wrangler` (con `npx`), Claude Code (con `npx`) y el Chrome del equipo.
+[Página y demo](https://www.pedrogomez.dev/proyecto/publicador/) · [Descargar el instalador](https://github.com/CODIGOAFRX/publicador/releases/latest/download/Instalar-Publicador.exe)
 
 ## Qué hace «Publicar»
 
-Encadena los pasos que falten, sin preguntar entre uno y otro:
+1. **Repo**: busca claves y archivos demasiado grandes, crea el repositorio en GitHub y sube el código.
+2. **Demo**: despliega en Cloudflare con el Worker del proyecto. Si es una web estática sin configurar, le monta uno, en tu dominio (`/proyecto/<nombre>`) o en `workers.dev`.
+3. **Capturas**: escritorio, móvil e imagen para compartir, hechas con el Chrome o el Edge del equipo.
+4. **Ficha**: los textos. Los redacta Claude Code leyendo el proyecto, sin poder modificarlo, o salen del README.
+5. **Tarjeta**: la coloca en tu portfolio y hace el push.
 
-1. **Repo**: guarda un commit, crea el repositorio en GitHub y sube el código. Antes busca claves y archivos demasiado grandes.
-2. **Demo**: `npm run deploy` si el proyecto tiene Worker. Si es una web estática, le monta uno en `/proyecto/<dirección>`.
-3. **Capturas**: tres de escritorio, una de móvil y la imagen para compartir, en `portfolio/media/<dirección>`.
-4. **Ficha**: Claude redacta los textos leyendo el proyecto, sin poder modificarlo. Gasta de la suscripción. Se corrigen en la pestaña Ficha.
-5. **Tarjeta**: la añade a la portada, en Productos o en Juegos según la ficha, hace commit y sube `main`, que es lo que publica en Vercel.
+Se detiene si encuentra claves, si el portfolio tiene cambios sin guardar o si algo falla. Lo hecho se queda hecho, y al repetir sigue por donde iba.
 
-Se detiene si encuentra claves, si el portfolio tiene cambios sin guardar o commits sin subir, o si algo falla. Lo ya hecho se queda hecho y al repetir sigue por donde iba.
+## Tu portfolio
 
-## Lo que no toca
+Sirve cualquier portfolio en HTML con repositorio. Escribe esta línea en su `index.html`, donde quieras las tarjetas:
 
-- Las tarjetas hechas a mano. Las suyas van en una zona marcada con `publicador:inicio` y `publicador:fin`.
-- Tus cambios sin guardar en proyectos que ya tienen repositorio.
+```html
+<!-- publicador -->
+```
 
-## La web
+Las tarjetas traen sus estilos en `publicador.css` y no dependen de los tuyos.
 
-`web/` es la página pública. `node scripts/monta-web.mjs` copia en `web/demo` la interfaz de verdad, que allí usa los datos inventados de `web/datos-demo.js`. `node scripts/muestras.mjs` rehace sus imágenes.
+## Necesita
+
+Windows 10 u 11, Git, GitHub CLI y Node.js. El programa avisa de lo que falte y conecta las cuentas de GitHub y Cloudflare con sus herramientas oficiales. No guarda contraseñas. Los ajustes viven en `~/.publicador`.
+
+## Cómo está hecho
+
+| Carpeta | Qué hay |
+|---|---|
+| `app/src` | El motor, en Rust, y la ventana (Tauri) en `main.rs` |
+| `app/plantillas` | Estilos de las tarjetas y el encargo que recibe Claude |
+| `ui/src` | La interfaz, en TypeScript sin frameworks |
+| `ui/src/demo` | La demo de la web: la misma interfaz con datos inventados |
+| `web` | La página pública |
+
+## Compilarlo
+
+Con Rust y Node instalados:
+
+```
+npm install
+npx tauri build
+```
+
+Con el toolchain GNU de Rust, mira antes `scripts/entorno.sh`.
 
 ## Pruebas
 
-- `node tests/motor.test.js`: publica proyectos inventados en una carpeta temporal, con dobles de GitHub, Cloudflare y Claude.
-- `node tests/interfaz.js`: contraste, nombres accesibles, desbordes y movimiento en tres tamaños.
-- `node tests/escenario.js`: abre el panel sobre datos inventados en el puerto 4748. Con `LENTO=1`, los pasos tardan y se ve la animación.
+- `cargo build --example motor` y `node tests/motor.test.js`: publica proyectos inventados en una carpeta temporal, con sustitutos de GitHub, Cloudflare y Claude.
+- `node tests/ventana.js`: abre la aplicación de verdad sobre ese escenario y la maneja.
+
+Licencia MIT.

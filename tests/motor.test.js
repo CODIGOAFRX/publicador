@@ -1,105 +1,113 @@
-// Prueba el motor entero sobre el escenario temporal. Uso: node tests/motor.test.js
+// Prueba el motor entero sobre el escenario temporal. Uso: node tests/motor.test.js (antes: cargo build --example motor)
 import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { git, nube, portfolio, raiz, recoger, TARJETAS } from './escenario.js';
+import { base, cambiarAjustes, datos, dominio, escribe, git, motor, nube, portfolio, raiz, recoger, TARJETAS } from './escenario.js';
 
-const { revisarTodo, revisarProyecto } = await import('../src/revisar.js');
-const { publicar, trabajo } = await import('../src/trabajo.js');
-const { enZona, paleta, contraste } = await import('../src/tarjeta.js');
-const { limpiar } = await import('../src/ficha.js');
-const fin = async () => { while (trabajo()?.estado === 'en marcha') await new Promise((r) => setTimeout(r, 60)); return trabajo(); };
+const bienDe = async (...a) => { const r = await motor(a); assert.ok(!r.mal, r.mal); return r.bien; };
+const publica = (carpeta, pasos = [], env) => motor(['publicar', carpeta, pasos.join(',')], env).then((r) => { assert.ok(!r.mal, r.mal); return r.bien; });
 const portada = () => readFileSync(join(portfolio, 'index.html'), 'utf8');
+const zona = (marca) => [...(new RegExp(`<!-- ${marca}:inicio[\\s\\S]*?${marca}:fin -->`).exec(portada())?.[0] ?? '').matchAll(/<article id="([^"]+)"/g)].map((m) => m[1]);
+const color = (h, n) => new RegExp(`${n}:(#[0-9a-f]{6})`).exec(h)[1];
+const luz = (h) => { const [r, g, b] = [1, 3, 5].map((i) => { const v = parseInt(h.slice(i, i + 2), 16) / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const contraste = (a, b) => { const [x, y] = [luz(a), luz(b)].sort((m, n) => n - m); return (x + 0.05) / (y + 0.05); };
 
 let bien = 0, mal = 0;
-async function prueba(nombre, fn) { try { await fn(); bien++; console.log(`ok   ${nombre}`); } catch (e) { mal++; console.log(`MAL  ${nombre}\n     ${e.message.split('\n').slice(0, 6).join('\n     ')}`); } }
+async function prueba(nombre, fn) { const t = Date.now(); try { await fn(); bien++; console.log(`ok   ${nombre} (${Date.now() - t} ms)`); } catch (e) { mal++; console.log(`MAL  ${nombre}\n     ${e.message.split('\n').slice(0, 8).join('\n     ')}`); } }
 
 try {
   await prueba('ve lo que falta y no cuenta el portfolio como proyecto', async () => {
-    const { proyectos } = await revisarTodo();
+    const { proyectos } = await bienDe('revisar');
     assert.deepEqual(proyectos.map((p) => p.carpeta).sort(), ['boya', 'consola', 'cuesta', 'faro', 'rota', 'secreta']);
     assert.equal(proyectos.find((p) => p.carpeta === 'faro').faltan.length, 5);
     assert.equal(proyectos.find((p) => p.carpeta === 'consola').pasos.demo.estado, 'noaplica');
   });
   await prueba('publica un proyecto entero de una vez', async () => {
-    await publicar('faro');
-    const t = await fin();
+    const t = await publica('faro');
     assert.equal(t.estado, 'hecho', t.error);
-    const p = await revisarProyecto('faro');
-    assert.deepEqual(p.faltan, []);
+    assert.deepEqual((await bienDe('proyecto', 'faro')).faltan, []);
     assert.deepEqual(readdirSync(join(portfolio, 'media', 'faro')).sort(), ['movil.webp', 'og.jpg', 'vista-2.webp', 'vista-3.webp', 'vista.webp']);
     assert.ok(!existsSync(join(nube, 'proyecto', 'faro', 'notas.md')), 'no despliega las notas');
     assert.equal(git(portfolio, 'status', '--porcelain'), '');
     assert.equal(git(portfolio, 'rev-list', '--count', '@{u}..HEAD'), '0');
   });
-  await prueba('la tarjeta escapa el texto, se lee y no toca las demás', async () => {
-    const html = portada();
-    assert.ok(html.includes('Alumbra &lt;la&gt; costa &amp; el puerto.'));
-    assert.equal((html.match(/<article\b/g)).length, TARJETAS + 1);
-    assert.ok(html.includes('href="https://github.com/PRUEBA/faro"'));
-    const c = paleta({ fondo: '#113355', tinta: '#224466', acento: '#ee8844' });
-    assert.ok(contraste(c.tinta, c.fondo) >= 7 && contraste(c.suave, c.fondo) >= 4.5);
+  await prueba('la tarjeta escapa el texto, se lee y no toca las demás', () => {
+    const html = portada(), t = /<article id="faro"[\s\S]*?<\/article>/.exec(html)[0];
+    assert.ok(t.includes('Alumbra &lt;la&gt; costa &amp; el puerto.'));
+    assert.equal(html.match(/<article\b/g).length, TARJETAS + 1);
+    assert.ok(t.includes('href="https://github.com/PRUEBA/faro"'));
+    assert.ok(contraste(color(t, 'tinta'), color(t, 'fondo')) >= 7 && contraste(color(t, 'suave'), color(t, 'fondo')) >= 4.5);
+    assert.match(/<img src="([^"]+)"/.exec(t)[1], /\/vista\.webp$/);
   });
   await prueba('la segunda tarjeta se empareja y repetir no duplica', async () => {
-    await publicar('boya'); assert.equal((await fin()).estado, 'hecho', trabajo().error);
-    assert.deepEqual(enZona(portada()), ['boya', 'faro']);
+    assert.equal((await publica('boya')).estado, 'hecho');
+    assert.deepEqual(zona('publicador'), ['boya', 'faro']);
     assert.ok(!portada().includes('pareja-pc--sola'));
-    await publicar('boya', ['tarjeta']); await fin();
-    assert.deepEqual(enZona(portada()), ['boya', 'faro']);
+    await publica('boya', ['tarjeta']);
+    assert.deepEqual(zona('publicador'), ['boya', 'faro']);
     assert.equal(readFileSync(join(portfolio, 'styles.css'), 'utf8').split('Publicador: tarjetas generadas').length, 2);
   });
   await prueba('un juego se muda a su sección y deja la otra', async () => {
-    const { leerFicha, guardarFicha } = await import('../src/ajustes.js');
-    const { leerZonas } = await import('../src/tarjeta.js');
-    guardarFicha('boya', { ...leerFicha('boya'), seccion: 'juegos' });
-    await publicar('boya', ['tarjeta']); assert.equal((await fin()).estado, 'hecho', trabajo().error);
-    const z = leerZonas(portada());
-    assert.deepEqual([[...z.productos.keys()], [...z.juegos.keys()]], [['faro'], ['boya']]);
+    await bienDe('ficha', 'boya', JSON.stringify({ ...(await bienDe('leer-ficha', 'boya')), seccion: 'juegos' }));
+    const t = await publica('boya', ['tarjeta']); assert.equal(t.estado, 'hecho', t.error);
+    assert.deepEqual([zona('publicador'), zona('publicador:juegos')], [['faro'], ['boya']]);
     assert.ok(portada().includes('pareja-pc--sola'));
-    assert.ok(portada().indexOf('id="boya"') > portada().indexOf('id="juegos"'));
-    assert.equal((await revisarProyecto('boya')).pasos.tarjeta.nota, 'En «Juegos»');
+    assert.equal((await bienDe('proyecto', 'boya')).pasos.tarjeta.nota, 'En «Juegos»');
   });
   await prueba('no sube un proyecto con claves', async () => {
-    await publicar('secreta'); const t = await fin();
+    const t = await publica('secreta');
     assert.equal(t.estado, 'fallo'); assert.match(t.error, /config\.js contiene algo que parece una clave/);
     assert.equal(git(join(raiz, 'secreta'), 'log', '--oneline', '--all'), '');
   });
   await prueba('no mezcla cambios ajenos del portfolio', async () => {
     const antes = portada(); writeFileSync(join(portfolio, 'index.html'), `${antes}\n<!-- a medias -->`);
-    await publicar('faro', ['tarjeta']); const t = await fin();
-    assert.equal(t.estado, 'fallo'); assert.match(t.error, /cambios sin guardar/);
-    assert.ok(portada().endsWith('<!-- a medias -->'));
+    const t = await publica('faro', ['tarjeta']);
+    assert.match(t.error, /cambios sin guardar/); assert.ok(portada().endsWith('<!-- a medias -->'));
     writeFileSync(join(portfolio, 'index.html'), antes);
   });
-  await prueba('sin web ni imágenes, para y dice qué hacer', async () => {
-    await publicar('consola'); const t = await fin();
-    assert.equal(t.estado, 'fallo'); assert.match(t.error, /Deja una captura/);
-  });
-  await prueba('la portada va primero entre las capturas', async () => {
-    const { imagenesDelPortfolio } = await import('../src/revisar.js');
-    assert.deepEqual(imagenesDelPortfolio(portfolio, 'faro').map((i) => i.split('/').pop()).filter((i) => /^(vista|movil)/.test(i)), ['vista.webp', 'vista-2.webp', 'vista-3.webp', 'movil.webp']);
-    assert.match(/<article id="faro"[\s\S]*?<img src="([^"]+)"/.exec(portada())[1], /\/vista\.webp$/);
-  });
+  await prueba('sin web ni imágenes, para y dice qué hacer', async () => assert.match((await publica('consola')).error, /Deja una captura/));
   await prueba('despliega un único HTML con otro nombre', async () => {
-    await publicar('cuesta', ['demo']); assert.equal((await fin()).estado, 'hecho', trabajo().error);
+    const t = await publica('cuesta', ['demo']); assert.equal(t.estado, 'hecho', t.error);
     assert.ok(existsSync(join(nube, 'proyecto', 'cuesta', 'index.html')));
   });
-  await prueba('avisa si la web pide archivos a la raíz del dominio', async () => {
-    await publicar('rota', ['demo']); const t = await fin();
-    assert.equal(t.estado, 'fallo'); assert.match(t.error, /«\/assets\/app\.js»/);
+  await prueba('avisa si la web pide archivos a la raíz del dominio', async () => assert.match((await publica('rota', ['demo'])).error, /«\/assets\/app\.js»/));
+  await prueba('se puede parar a mitad', async () => {
+    const t = await publica('faro', ['capturas'], { PARAR_A: '1500' });
+    assert.equal(t.estado, 'parado'); assert.ok(t.fin - t.inicio < 9000, `ha tardado ${t.fin - t.inicio} ms en parar`);
   });
-  await prueba('rechaza fichas incompletas', () => assert.throws(() => limpiar({ titulo: 'x' }), /Falta el campo/));
-  await prueba('el servidor sólo obedece a su página', async () => {
-    const { servidor } = await import('../src/servidor.js');
-    await new Promise((r) => servidor.listen(0, '127.0.0.1', r));
-    const u = `http://127.0.0.1:${servidor.address().port}`;
-    assert.equal((await fetch(`${u}/api/publicar`, { method: 'POST', body: '{"carpeta":"faro"}' })).status, 403);
-    assert.equal((await fetch(`${u}/..%2f..%2fsrc%2fajustes.js`)).status, 404);
-    assert.equal((await fetch(`${u}/portfolio/.git/config`)).status, 404);
-    servidor.closeAllConnections(); servidor.close();
+  await prueba('rechaza fichas incompletas', async () => assert.match((await motor(['limpiar', '{"titulo":"x"}'])).mal, /Falta el campo/));
+  await prueba('no enseña archivos de fuera ni de .git', async () => {
+    assert.ok(await bienDe('archivo', '/media/faro/vista.webp'));
+    for (const r of ['/../faro/README.md', '/.git/config.css', '/../../datos/ajustes.json', '/capturas/../portfolio/index.css']) assert.equal(await bienDe('archivo', r), null, r);
   });
-} finally {
-  recoger();
-}
+  await prueba('guarda los ajustes y dice qué campo falla', async () => {
+    const mal1 = JSON.parse((await motor(['ajustar', JSON.stringify({ raiz: 'Z:\\no-existe', cuenta: 'x' })])).mal);
+    assert.equal(mal1.campo, 'raiz');
+    assert.equal(JSON.parse((await motor(['ajustar', JSON.stringify({ raiz, cuenta: 'x', portfolio: join(raiz, 'cuesta') })])).mal).campo, 'portfolio');
+    assert.equal((await bienDe('ajustar', JSON.stringify({ raiz, cuenta: 'PRUEBA', zona: 'https://www.MiDominio.com/x' }))).zona, 'midominio.com');
+  });
+
+  // Alguien con un portfolio sencillo, sin mi plantilla.
+  const otro = join(base, 'otro'); escribe(join(otro, 'index.html'), '<!doctype html><html><head><title>Yo</title></head><body><h1>Yo</h1><!-- publicador --><p>Fin</p></body></html>');
+  git(otro, 'init', '-q', '-b', 'main'); git(otro, 'add', '-A'); git(otro, 'commit', '-qm', 'yo'); git(base, 'clone', '-q', '--bare', otro, 'otro.git');
+  git(otro, 'remote', 'add', 'origin', join(base, 'otro.git')); git(otro, 'fetch', '-q'); git(otro, 'branch', '-q', '-u', 'origin/main');
+  await prueba('sirve para un portfolio cualquiera, con sólo una marca', async () => {
+    cambiarAjustes({ portfolio: otro, dominio: '', zona: dominio.slice(7) });
+    const t = await publica('faro', ['capturas', 'tarjeta']); assert.equal(t.estado, 'hecho', t.error);
+    const html = readFileSync(join(otro, 'index.html'), 'utf8');
+    assert.match(html, /<h1>Yo<\/h1><!-- publicador:inicio[\s\S]*class="pub-tarjeta"[\s\S]*src="media\/faro\/vista\.webp"[\s\S]*publicador:fin --><p>Fin/);
+    assert.match(html, /<link rel="stylesheet" href="publicador\.css\?v=\d{12}-faro">\n<\/head>/);
+    assert.ok(existsSync(join(otro, 'publicador.css'))); assert.equal(git(otro, 'status', '--porcelain'), '');
+  });
+  await prueba('sin portfolio, sin dominio y sin Claude también publica', async () => {
+    cambiarAjustes({ portfolio: '', zona: '', textos: 'leeme', proyectos: {} });
+    const p = await bienDe('proyecto', 'boya');
+    assert.equal(p.pasos.tarjeta.estado, 'noaplica');
+    await publica('boya', ['demo'], { PARAR_A: '3000' });
+    assert.equal(JSON.parse(readFileSync(join(datos, 'ajustes.json'), 'utf8')).proyectos.boya.demo, 'https://boya.prueba.workers.dev/');
+    const t = await publica('boya', ['ficha']); assert.equal(t.estado, 'hecho', t.error);
+    assert.equal((await bienDe('leer-ficha', 'boya')).stack, 'HTML');
+  });
+} finally { if (process.env.CONSERVAR) console.log(base); else recoger(); }
 console.log(`\n${bien} bien, ${mal} mal`);
 process.exit(mal ? 1 : 0);

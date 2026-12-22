@@ -1,4 +1,7 @@
 datos/
+dist/
+node_modules/
+app/target/
+app/gen/
 .impeccable/mocks/
 .impeccable/questions/
-node_modules/

@@ -8,11 +8,12 @@ web
 
 ## Stack
 
-Panel local en el navegador, elegido por Pedro. Node sin dependencias (servidor HTTP propio en 127.0.0.1) y HTML, CSS y JS sin frameworks. Se abre con doble clic en `Publicador.cmd`. Las capturas las hace el Chrome instalado, por su protocolo de depuración.
+Motor en **Rust** (obligatorio, por decisión de Pedro: que consuma poco y vaya rápido), interfaz en TypeScript sin frameworks y ventana Tauri con instalador. La primera versión fue un panel de Node que se abría con un CMD, y Pedro la rechazó.
 
 ## Users
 
-- **Pedro**, único usuario. Tiene unas 45 carpetas en `Documents/code` y publica varias por semana. Abre el panel al terminar un proyecto, en el portátil, para dejarlo publicado y seguir con otra cosa.
+- **Pedro**, que tiene unas 50 carpetas de proyectos y publica varias por semana.
+- **Cualquier desarrollador con proyectos a medio publicar**, que lo descarga desde el portfolio de Pedro. No conoce su estructura de carpetas ni su dominio: todo se configura en la primera pantalla.
 
 ## Product Purpose
 
@@ -24,11 +25,11 @@ El estado no se apunta a mano: se lee de Git, GitHub, los Workers de Cloudflare,
 
 ## Operating Context
 
-- **Repo**: github.com/CODIGOAFRX, con la CLI `gh` ya conectada.
-- **Demo**: un Worker con ruta en la zona, `pedrogomez.dev/proyecto/<nombre>`.
-- **Capturas**: `.webp` de escritorio y móvil y un `og.jpg`, en `portfolio/media/<nombre>/`.
-- **Ficha**: los textos (titular, descripción, datos y stack). Los redacta Claude Code leyendo el proyecto y Pedro los puede corregir.
-- **Tarjeta**: el bloque de `portfolio/index.html`. Subir `main` publica en Vercel.
+- **Repo**: en la cuenta de GitHub elegida, con la CLI `gh`.
+- **Demo**: un Worker de Cloudflare, en `<dominio>/proyecto/<nombre>` o en `workers.dev`.
+- **Capturas**: `.webp` de escritorio y móvil y un `og.jpg`, en `media/<nombre>/` del portfolio, o en `docs/capturas` del proyecto si no hay portfolio.
+- **Ficha**: los textos (titular, descripción, datos y stack). Los redacta Claude Code leyendo el proyecto y Pedro los puede corregir. Sin Claude, salen del README.
+- **Tarjeta**: un bloque en el `index.html` del portfolio, que se publica con un push. Otros portfolios marcan el sitio con `<!-- publicador -->`.
 
 ## Capabilities and Constraints
 
@@ -36,7 +37,7 @@ El estado no se apunta a mano: se lee de Git, GitHub, los Workers de Cloudflare,
 - Un paso se puede marcar como «no aplica» (una app de escritorio no tiene demo) y un proyecto entero como «fuera del portfolio».
 - La tarjeta que genera es la estándar del portfolio. Las tarjetas con dirección de arte propia se siguen haciendo a mano.
 - Redactar con Claude gasta de su suscripción: se dice en la interfaz.
-- El servidor ejecuta órdenes: sólo escucha en 127.0.0.1 y rechaza peticiones de otras webs.
+- No ve ni guarda contraseñas: las sesiones son de `gh`, `wrangler` y Claude Code.
 
 ## Brand Commitments
 

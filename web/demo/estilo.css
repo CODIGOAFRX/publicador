@@ -246,3 +246,43 @@ main { display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 0
   .dos { grid-template-columns: 1fr; }
   .ficha input, .ficha textarea, .opciones form input { font-size: 16px; }
 }
+
+/* Ajustes: ocupa la ventana, con una sola columna de lectura */
+.ajustando :is(.telar, main, .filtros, .buscar, #revisado, #revisar, #ajustar), .demo #ajustar { display: none; }
+.ajustes { grid-row: 2 / -1; overflow: auto; overscroll-behavior: contain; font-size: 0.82rem; }
+.ajustes form { display: grid; gap: 4px; width: min(860px, 100% - 40px); margin: 0 auto; padding: clamp(20px, 5vh, 52px) 0 40px; }
+.cima { margin-bottom: 20px; }
+.cima h2 { max-width: 24ch; font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 700; font-stretch: 100%; line-height: 1.15; letter-spacing: -0.04em; text-wrap: balance; }
+.cima p { margin-top: 12px; color: var(--suave); }
+.ajustes fieldset { position: relative; display: grid; gap: 14px; min-width: 0; padding: 20px 0 22px 172px; border: 0; border-top: 1px solid var(--linea); }
+.ajustes legend { position: absolute; left: 0; top: 20px; width: 160px; padding: 0; font-weight: 600; }
+.campo { display: grid; gap: 4px; }
+.campo label { font-weight: 500; }
+.junto { display: flex; gap: 8px; }
+.junto input { flex: 1; min-width: 0; min-height: 38px; padding: 7px 11px; border: 1px solid var(--borde); border-radius: 5px; background: var(--panel); }
+.junto input::placeholder { color: var(--suave); opacity: 0.8; }
+.junto input[aria-invalid] { border-color: var(--falta); }
+.ayuda { color: var(--suave); font-size: 0.74rem; max-width: 72ch; }
+.ayuda code { padding: 2px 6px; background: var(--alto); color: var(--tinta); }
+.ajustes .chico { color: var(--tinta); }
+.conexion { display: grid; gap: 10px; justify-items: start; }
+.conexion .bien { display: flex; align-items: center; gap: 8px; color: var(--senal); font-weight: 600; }
+.conexion > p { color: var(--suave); }
+.paso-a-paso { display: grid; gap: 8px; justify-items: start; }
+.paso-a-paso:empty { display: none; }
+.codigo { padding: 6px 14px; background: var(--alto); font-size: 1.4rem; font-weight: 700; letter-spacing: 0.08em; user-select: all; }
+.opcion { display: flex; gap: 12px; align-items: start; padding: 4px 0; cursor: pointer; }
+.opcion input { flex: none; width: 16px; height: 16px; margin-top: 3px; accent-color: var(--senal); }
+.opcion b { display: block; font-weight: 600; }
+.opcion span { color: var(--suave); }
+.opcion b { color: var(--tinta); }
+.faltan { display: grid; gap: 8px; justify-items: start; margin-bottom: 20px; padding: 16px 18px; background: var(--alto); }
+.faltan li { padding: 2px 0; }
+.fallo { min-height: 1.6em; color: var(--falta); }
+.ajustes .pie { align-items: center; }
+.version { margin-left: auto; color: var(--suave); font-size: 0.74rem; }
+@media (max-width: 700px) {
+  .ajustes fieldset { padding-left: 0; }
+  .ajustes legend { position: static; width: auto; margin: 0 0 10px; padding-top: 18px; }
+  .junto input { font-size: 16px; min-height: 44px; }
+}

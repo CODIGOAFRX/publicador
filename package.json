@@ -1,13 +1,23 @@
 {
   "name": "publicador",
-  "version": "1.0.0",
-  "description": "Dice qué le falta a cada proyecto para estar publicado y hace los pasos repetitivos.",
+  "version": "2.0.0",
+  "description": "Dice qué le falta a cada proyecto para estar publicado y lo publica con un botón.",
   "author": "Pedro Gómez",
+  "license": "MIT",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
-    "start": "node src/servidor.js",
+    "interfaz": "node scripts/interfaz.mjs",
+    "tipos": "tsc --noEmit",
     "test": "node tests/motor.test.js"
+  },
+  "devDependencies": {
+    "@tauri-apps/api": "^2.13.0",
+    "@tauri-apps/cli": "^2.13.1",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
   }
 }

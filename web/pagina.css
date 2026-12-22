@@ -14,11 +14,14 @@ header { display: flex; justify-content: space-between; align-items: center; min
 nav { display: flex; gap: 28px; font-size: .9rem; }
 nav a { padding-block: 10px; }
 h1, h2 { font-stretch: 100%; font-weight: 700; letter-spacing: -.04em; line-height: 1.12; text-wrap: balance; }
-h1 { max-width: 17ch; font-size: clamp(2.1rem, 5.2vw, 4.3rem); }
+h1 { max-width: 18ch; font-size: clamp(2.1rem, 5.2vw, 4.3rem); }
 h2 { font-size: clamp(1.45rem, 2.4vw, 2.1rem); }
 p, dd { max-width: 66ch; text-wrap: pretty; }
 .portada { display: grid; gap: 24px; padding-block: clamp(32px, 6vw, 72px) clamp(28px, 4vw, 48px); }
 .portada p { color: var(--suave); font-size: 1.05rem; }
+.portada > div { display: grid; gap: 20px; }
+.acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; max-width: none; }
+.acciones span { font-size: .88rem; }
 .demo iframe { display: block; width: min(1500px, 100% - clamp(0px, 4vw, 64px)); height: min(860px, 88vh); margin-inline: auto; border: 1px solid var(--linea); background: var(--fondo); }
 .demo p { margin-top: 16px; max-width: none; color: var(--suave); font-size: .88rem; }
 main > section.caja:not(.portada) { padding-top: clamp(64px, 9vw, 120px); }
@@ -26,10 +29,13 @@ main > section:last-child { padding-bottom: clamp(72px, 10vw, 140px); }
 .pasos { margin-top: 28px; }
 .pasos div { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr; gap: 24px; padding: 18px 0; border-top: 1px solid var(--linea); }
 dt { font-weight: 700; color: var(--senal); }
-dd, .dos p { color: var(--suave); }
+ul { display: grid; gap: 10px; padding-left: 1.2em; }
+li { max-width: 64ch; }
+li::marker { color: var(--senal); }
+dd, .dos :is(p, li) { color: var(--suave); }
 .dos { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; }
 .dos > div { display: grid; gap: 16px; }
-.boton { display: inline-block; margin-top: 8px; padding: 12px 22px; border-radius: 5px; background: var(--senal); color: #04211a; font-weight: 700; text-decoration: none; }
+.boton { display: inline-block; padding: 12px 22px; border-radius: 5px; background: var(--senal); color: #04211a; font-weight: 700; text-decoration: none; }
 .boton:hover { background: #86f0d8; }
 @media (max-width: 760px) {
   .demo iframe { width: 100%; height: 86vh; border-inline: 0; }

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Publicador · Acaba de publicar lo que ya está hecho</title>
-  <meta name="description" content="Un panel local que mira qué le falta a cada proyecto para estar publicado y hace los pasos: repositorio, demo, capturas, textos y tarjeta en el portfolio.">
+  <title>Publicador · Publica tus proyectos con un botón</title>
+  <meta name="description" content="Programa gratuito para Windows que te dice qué le falta a cada proyecto para estar publicado y lo hace: repositorio, demo, capturas, textos y tarjeta en tu portfolio.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c10">
   <link rel="canonical" href="https://www.pedrogomez.dev/proyecto/publicador/">
@@ -12,8 +12,8 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_ES">
   <meta property="og:site_name" content="Pedro Gómez">
-  <meta property="og:title" content="Publicador · Acaba de publicar lo que ya está hecho">
-  <meta property="og:description" content="Repositorio, demo, capturas, textos y tarjeta, con un botón. Pruébalo en el navegador.">
+  <meta property="og:title" content="Publicador · Publica tus proyectos con un botón">
+  <meta property="og:description" content="Repositorio, demo, capturas, textos y tarjeta en tu portfolio, con un botón. Programa gratuito para Windows.">
   <meta property="og:url" content="https://www.pedrogomez.dev/proyecto/publicador/">
   <meta property="og:image" content="https://www.pedrogomez.dev/proyecto/publicador/media/og.jpg">
   <meta property="og:image:alt" content="El panel publicando un proyecto: el hilo elegido vibra en el paso en marcha">
@@ -29,49 +29,64 @@
 </header>
 <main id="contenido">
   <section class="portada caja">
-    <h1>Acaba de publicar lo que ya está hecho.</h1>
-    <p>Un proyecto terminado todavía necesita repositorio, demo, capturas, textos y su sitio en el portfolio. Publicador mira qué le falta a cada uno y lo hace con un botón.</p>
+    <h1>Tu proyecto ya está hecho. Publícalo con un botón.</h1>
+    <div>
+      <p>Publicador es un programa para Windows. Mira tus carpetas, te dice qué le falta a cada proyecto y lo hace por ti: repositorio, demo en internet, capturas, textos y tarjeta en tu portfolio.</p>
+      <p class="acciones"><a class="boton" href="https://github.com/CODIGOAFRX/publicador/releases/latest/download/Instalar-Publicador.exe">Descargar para Windows</a> <span>2 MB, gratis y sin permisos de administrador</span></p>
+    </div>
   </section>
 
   <section class="demo" aria-label="Demo">
     <iframe src="demo/" title="Demo interactiva de Publicador con proyectos inventados"></iframe>
-    <p class="caja">Es la interfaz de verdad con proyectos inventados: aquí no se publica nada. Pulsa «Publicar» en Marea. <a href="demo/">Abrir a pantalla completa</a></p>
+    <p class="caja">Pruébalo aquí antes de instalarlo: es la misma pantalla con proyectos inventados y no publica nada. Pulsa «Publicar» en Marea. <a href="demo/">Abrir a pantalla completa</a></p>
   </section>
 
   <section class="caja" aria-labelledby="pasos">
-    <h2 id="pasos">Lo que hace cada paso</h2>
+    <h2 id="pasos">Lo que hace cuando pulsas Publicar</h2>
     <dl class="pasos">
-      <div><dt>Repo</dt><dd>Busca claves en los archivos y en el historial, crea el repositorio en GitHub y sube el código.</dd></div>
-      <div><dt>Demo</dt><dd>Compila y despliega en Cloudflare. Si el proyecto es una web estática sin configurar, le monta su Worker y su ruta.</dd></div>
-      <div><dt>Capturas</dt><dd>Abre la demo en Chrome y la fotografía en escritorio, en móvil y en el formato que piden las redes.</dd></div>
-      <div><dt>Ficha</dt><dd>Claude lee el proyecto, sin permiso para tocarlo, y redacta los textos. Se corrigen viendo la tarjeta terminada.</dd></div>
-      <div><dt>Tarjeta</dt><dd>La coloca en su sección del portfolio, comprueba que los colores se leen y espera a verla publicada.</dd></div>
+      <div><dt>Repo</dt><dd>Busca claves olvidadas en los archivos y en el historial, crea el repositorio en GitHub y sube el código.</dd></div>
+      <div><dt>Demo</dt><dd>Compila y despliega en Cloudflare. Si tu web no está preparada, la prepara. Sirve tu dominio o una dirección gratuita.</dd></div>
+      <div><dt>Capturas</dt><dd>Abre la demo y la fotografía en escritorio, en móvil y en el formato que piden las redes.</dd></div>
+      <div><dt>Ficha</dt><dd>Escribe el título y la descripción. Los redacta Claude leyendo el proyecto, o salen del README si no lo usas.</dd></div>
+      <div><dt>Tarjeta</dt><dd>La coloca en tu portfolio, comprueba que los colores se leen y espera a verla publicada.</dd></div>
     </dl>
   </section>
 
   <section class="caja dos" aria-labelledby="telar">
     <h2 id="telar">El dibujo es el estado</h2>
     <div>
-      <p>Cada hilo es un proyecto y cada columna, un paso. Los tramos hechos ondulan y los que faltan se quedan planos, así que lo pendiente se ve antes de leer nada. La señal corre por el hilo hasta chocar con lo primero que falta.</p>
-      <p>Nadie apunta ese estado a mano. Sale de Git, de GitHub, de la configuración de los Workers, del código del portfolio y de pedir cada web para ver si responde.</p>
+      <p>Cada hilo es un proyecto y cada columna, un paso. Los tramos hechos ondulan y los que faltan se quedan planos: lo pendiente se ve antes de leer nada.</p>
+      <p>Tú no apuntas nada. Lo averigua mirando Git, GitHub, tus demos y tu portfolio, y si una web se cae, vuelve a salir como pendiente.</p>
     </div>
   </section>
 
   <section class="caja dos" aria-labelledby="freno">
     <h2 id="freno">Un botón que sabe parar</h2>
     <div>
-      <p>No sube nada si encuentra algo que parece una clave, si un archivo no cabe en GitHub o si el portfolio tiene cambios a medio guardar. Un fallo deja hecho lo que ya estaba, y al repetir sigue desde ahí.</p>
-      <p>El servidor sólo escucha en el propio equipo y rechaza las órdenes que lleguen desde otra web.</p>
+      <p>No sube nada si encuentra algo que parece una contraseña, si un archivo no cabe en GitHub o si tu portfolio tiene cambios a medio guardar. Si algo falla, lo hecho se queda hecho y al repetir sigue desde ahí.</p>
+      <p>Tus cuentas las gestionan los programas oficiales de GitHub y Cloudflare. Publicador no ve ni guarda contraseñas, y no envía datos a nadie más.</p>
+    </div>
+  </section>
+
+  <section class="caja dos" aria-labelledby="necesitas">
+    <h2 id="necesitas">Lo que necesitas</h2>
+    <div>
+      <ul>
+        <li>Windows 10 u 11.</li>
+        <li>Una cuenta de GitHub, y otra de Cloudflare si quieres demos. Las dos son gratuitas y se conectan desde el programa.</li>
+        <li>Git, GitHub CLI y Node.js. Si te falta alguno, el programa te dice cuál y te lleva a su página.</li>
+        <li>Para la tarjeta, un portfolio en HTML con su repositorio. Sin portfolio funciona todo lo demás.</li>
+      </ul>
+      <p>Todavía no está firmado, así que Windows avisará de que el editor es desconocido. El código es abierto, por si prefieres leerlo o compilarlo tú.</p>
     </div>
   </section>
 
   <section class="caja dos" aria-labelledby="dentro">
     <h2 id="dentro">Por dentro</h2>
     <div>
-      <p>Node sin una sola dependencia. Chrome se maneja hablando directamente su protocolo de depuración, y el telar es un Canvas de 2D que se detiene en segundo plano, tiene pausa y respeta el movimiento reducido.</p>
-      <p>Las pruebas publican proyectos inventados de principio a fin en una carpeta temporal, con sustitutos de GitHub, Cloudflare y Claude. El primer proyecto real fue <a href="/proyecto/vertigo/">Vértigo</a>: dos minutos y medio, de carpeta suelta a portada.</p>
-      <p>Está hecho para mi equipo y mi portfolio. Para usarlo en otro hay que cambiar las rutas y la plantilla de la tarjeta.</p>
-      <p><a class="boton" href="https://github.com/CODIGOAFRX/publicador">Ver el código en GitHub</a></p>
+      <p>El motor está en Rust: revisa los proyectos en paralelo, habla directamente el protocolo de depuración del navegador para hacer las capturas y ocupa unos 10 MB de memoria. La ventana usa el navegador que ya trae Windows, por eso el instalador es tan pequeño. La interfaz es TypeScript sin frameworks, con el telar dibujado en Canvas y la ventana hecha con Tauri.</p>
+      <p>Las pruebas publican proyectos inventados de principio a fin en una carpeta temporal, con sustitutos de GitHub, Cloudflare y Claude, y manejan la ventana real. El primer proyecto que publicó fue <a href="/proyecto/vertigo/">Vértigo</a>.</p>
+      <p class="acciones"><a class="boton" href="https://github.com/CODIGOAFRX/publicador/releases/latest/download/Instalar-Publicador.exe">Descargar para Windows</a> <a href="https://github.com/CODIGOAFRX/publicador">Ver el código</a></p>
     </div>
   </section>
 </main>

@@ -1,315 +1,151 @@
-import { crearTelar } from './telar.js';
+var p=(e,a=document)=>{let n=a.querySelector(e);if(!n)throw new Error(`Falta ${e}`);return n},D=(e,a=document)=>a.querySelector(e);function t(e,a={},...n){let[o="div",...r]=e.split("."),l=document.createElement(o);r.length&&(l.className=r.join(" "));for(let[c,s]of Object.entries(a))s==null||s===!1||(typeof s=="function"?l.addEventListener(c.slice(2),s):c==="value"?l.value=String(s):l.setAttribute(c,s===!0?"":String(s)));return l.append(...n.flat().filter(c=>c!=null&&c!==!1)),l}var Pa={hecho:"m3 8.5 3.2 3.2L13 5",falta:"M8 4v5M8 11.8v.2",medias:"M4 8h8",noaplica:"M5 11 11 5",marcha:"M8 2a6 6 0 1 1-6 6",espera:"M8 8h.01"};function ne(e){let a=document.createElementNS("http://www.w3.org/2000/svg","svg"),n=document.createElementNS("http://www.w3.org/2000/svg","path");return a.setAttribute("viewBox","0 0 16 16"),a.setAttribute("aria-hidden","true"),n.setAttribute("d",Pa[e]),a.append(n),a}var _=e=>typeof e=="string"?e:e instanceof Error?e.message:e?.error??"Ha fallado algo y no s\xE9 qu\xE9.";var $e={git:{nombre:"Git",para:"guarda y sube el c\xF3digo",url:"https://git-scm.com/download/win"},gh:{nombre:"GitHub CLI",para:"crea los repositorios",url:"https://cli.github.com"},node:{nombre:"Node.js",para:"compila y despliega las demos",url:"https://nodejs.org/es/download"}},I,Qe,S=null,fe=null;function ge(){document.body.classList.remove("ajustando"),p("#ajustes").hidden=!0,p("#ajustar").focus()}var Xe=e=>p(`#ajustes [name=${e}]`).value.trim(),ea=(e,a)=>{p(`#ajustes [name=${e}]`).value=a};function re(e,a,n,o,r,l=""){return t("div.campo",{},t("label",{for:`aj-${e}`},a),t("div.junto",{},t("input",{id:`aj-${e}`,name:e,value:o,placeholder:l,spellcheck:"false",autocomplete:"off","aria-describedby":`ay-${e}`}),r),t("p.ayuda",{id:`ay-${e}`},n))}function Ze(e,a){return t("button.boton",{type:"button","aria-label":a,onclick:async()=>{let n=await I.elegirCarpeta(a).catch(()=>null);n&&(ea(e,n),e==="portfolio"&&qe())}},"Elegir\u2026")}function se(e){let a=e==="github"?S&&S.github:fe,n=e==="github"?S!==null:fe!==null,o=S&&(e==="github"?!S.gh:!S.node);return t("div.conexion",{id:`con-${e}`,"data-si":!!a},a?t("p.bien",{},ne("hecho"),e==="github"?`Conectado como ${S?.github??""}`:"Conectado"):n?o?t("p",{},e==="github"?"Instala antes GitHub CLI.":"Instala antes Node.js."):t("button.boton",{type:"button",onclick:async r=>{r.currentTarget.disabled=!0;try{await I.conectar(e),ie(e,"Abriendo el navegador\u2026")}catch(l){ie(e,_(l))}}},e==="github"?"Conectar GitHub":"Conectar Cloudflare"):t("p",{},"Comprobando\u2026"),t("div.paso-a-paso",{role:"status"}))}var ie=(e,...a)=>D(`#con-${e} .paso-a-paso`)?.replaceChildren(...a);function aa(e){e.fin?e.error&&e.error!=="Parado."?ie(e.servicio,`No se ha podido conectar: ${e.error}`):e.error||(e.servicio==="github"?De():ta()):e.codigo?ie(e.servicio,t("p",{},"Escribe este c\xF3digo en la p\xE1gina de GitHub:"),t("p.codigo",{},e.codigo),t("button.boton",{type:"button",onclick:()=>{navigator.clipboard.writeText(e.codigo??"").catch(()=>{}),I.abrir("https://github.com/login/device")}},"Copiar y abrir GitHub")):e.url&&e.servicio==="cloudflare"&&ie(e.servicio,t("p",{},"Acepta el permiso en el navegador. ",t("a",{href:e.url,onclick:a=>{a.preventDefault(),e.url&&I.abrir(e.url)}},"Abrir la p\xE1gina")))}async function De(){S=await I.entorno().catch(()=>null),D("#ajustes form")&&(p("#con-github").replaceWith(se("github")),p("#con-cloudflare").replaceWith(se("cloudflare")),p("#programas").replaceWith(oa()),S?.github&&!Xe("cuenta")&&ea("cuenta",S.github))}async function ta(){fe=await I.cloudflare().catch(()=>!1),D("#con-cloudflare")&&p("#con-cloudflare").replaceWith(se("cloudflare"))}function oa(){let e=S?["git","gh","node"].filter(n=>!S?.[n]):[],a=(n,o)=>t("a",{href:n,onclick:r=>{r.preventDefault(),I.abrir(n)}},o);return t("div",{id:"programas"},S?!e.length&&S.navegador?null:t("div.faltan",{role:"status"},t("p",{},"Para publicar te falta instalar:"),t("ul",{},e.map(n=>t("li",{},a($e[n].url,$e[n].nombre),`, que ${$e[n].para}.`)),!S.navegador&&t("li",{},a("https://www.google.com/chrome/","Chrome"),", que hace las capturas.")),t("button.boton",{type:"button",onclick:()=>{De()}},"Ya est\xE1, comprobar")):null)}async function qe(){let e=Xe("portfolio"),a=p("#ay-marca");if(!e){a.replaceChildren();return}let n=await I.mirarPortfolio(e).catch(()=>"no"),o="<!-- publicador -->";n==="falta"?a.replaceChildren("Escribe esta l\xEDnea en su index.html, donde quieras las tarjetas: ",t("code",{},o)," ",t("button.chico",{type:"button",onclick:r=>{navigator.clipboard.writeText(o).then(()=>{r.target.textContent="Copiada"}).catch(()=>{})}},"Copiar")):a.replaceChildren(n==="no"?"En esa carpeta no hay un index.html. Por ahora s\xF3lo sirven los portfolios hechos en HTML.":"Portfolio reconocido: las tarjetas ya tienen su sitio.")}function na(e,a,n,o){I=e,Qe=o,S=null,fe=null;let r=!a.listo,l=p("#ajustes"),c=(s,h,f)=>t("label.opcion",{},t("input",{type:"radio",name:"textos",value:s,checked:a.textos===s}),t("span",{},t("b",{},h),f));l.replaceChildren(t("form",{novalidate:!0,onsubmit:Ta},t("div.cima",{},t("h2",{id:"ajustes-titulo"},r?"Dime d\xF3nde est\xE1n tus proyectos y d\xF3nde se publican.":"Ajustes"),r&&t("p",{},"Se hace una vez. S\xF3lo son obligatorias la carpeta y la cuenta de GitHub.")),oa(),t("fieldset",{},t("legend",{},"Proyectos"),re("raiz","Carpeta de tus proyectos","La que tiene dentro una carpeta por proyecto.",a.raiz,Ze("raiz","Elegir la carpeta de tus proyectos"))),t("fieldset",{},t("legend",{},"C\xF3digo"),se("github"),re("cuenta","Cuenta de GitHub","Donde se crean los repositorios: tu usuario o una organizaci\xF3n tuya.",a.cuenta)),t("fieldset",{},t("legend",{},"Demos"),se("cloudflare"),re("zona","Tu dominio en Cloudflare","Opcional. Sin dominio, cada demo tiene su direcci\xF3n gratuita en workers.dev.",a.zona,void 0,"midominio.com")),t("fieldset",{},t("legend",{},"Portfolio"),re("portfolio","Carpeta de tu portfolio","Opcional. Tiene que ser una web en HTML con su repositorio, de las que se publican al subir los cambios.",a.portfolio,Ze("portfolio","Elegir la carpeta de tu portfolio")),t("p.ayuda",{id:"ay-marca",role:"status"}),re("dominio","Direcci\xF3n de tu portfolio","Para comprobar que la tarjeta ha salido publicada.",a.dominio,void 0,"https://midominio.com")),t("fieldset",{},t("legend",{},"Textos de cada ficha"),c("claude","Los redacta Claude","Lee el proyecto y escribe los textos. Necesita Claude Code con tu sesi\xF3n y gasta de tu suscripci\xF3n."),c("leeme","Salen del README","Un borrador sencillo que luego corriges t\xFA. No gasta nada.")),t("p.fallo",{id:"aj-fallo",role:"alert"}),t("div.pie",{},t("button.boton.fuerte",{type:"submit"},r?"Empezar":"Guardar"),!r&&t("button.boton",{type:"button",onclick:ge},"Cancelar"),t("span.version",{},`Publicador ${n}`)))),document.body.classList.add("ajustando"),l.hidden=!1,l.scrollTop=0,p("#ajustes [name=raiz]").focus({preventScroll:!0}),p("#ajustes [name=portfolio]").addEventListener("change",()=>{qe()}),De(),ta(),a.portfolio&&qe()}async function Ta(e){e.preventDefault();let a=new FormData(e.target),n=o=>String(a.get(o)??"");for(let o of document.querySelectorAll("#ajustes [aria-invalid]"))o.removeAttribute("aria-invalid");p("#aj-fallo").textContent="";try{let o=await I.guardarAjustes({listo:!0,raiz:n("raiz"),cuenta:n("cuenta"),portfolio:n("portfolio"),dominio:n("dominio"),zona:n("zona"),textos:n("textos")==="leeme"?"leeme":"claude"});ge(),Qe(o)}catch(o){p("#aj-fallo").textContent=_(o);let r=o?.campo,l=r?D(`#ajustes [name=${r}]`):null;l&&(l.setAttribute("aria-invalid","true"),l.focus())}}var M=["repo","demo","capturas","ficha","tarjeta"],N={repo:"Repo",demo:"Demo",capturas:"Capturas",ficha:"Ficha",tarjeta:"Tarjeta"};var He=Math.PI*2,Sa={senal:"86,227,196",falta:"255,122,92",marcha:"255,209,102",gris:"122,134,152",tinta:"231,236,243"},A=(e,a)=>`rgba(${Sa[e]},${a})`,Aa=e=>{let a=2166136261;for(let n of e)a=Math.imul(a^n.charCodeAt(0),16777619);return(a>>>0)%1e3/1e3};function ra(e,{alElegir:a,alSenalar:n}){let o=e.getContext("2d"),r=matchMedia("(prefers-reduced-motion: reduce)"),l=0,c=0,s=[],h=null,f=-1,g=-1,q=!1,U=0,te=0,oe=0,J=[0,0,0,0,0],pe=[],Te=null,Ke=[0,0,0,0,0],K=u=>J[u]??l,Q=()=>q||r.matches;function ya(){let u=e.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);l=u.width,c=u.height,e.width=Math.round(l*d),e.height=Math.round(c*d),o.setTransform(d,0,0,d,0,0),J=[.1,.3,.5,.7,.9].map(E=>l*E),me(!0),G()}function me(u=!1){let d=g>=0?g:f;if(!s.length)return;let v=s.map((y,x)=>1+(d<0?0:5*Math.exp(-((x-d)**2)/1.6))),k=v.reduce((y,x)=>y+x,0),T=14,$=c-T*2,m=T;s.forEach((y,x)=>{let j=(v[x]??1)/k*$;y.meta=m+j/2,m+=j,(u||Number.isNaN(y.y))&&(y.y=y.meta)})}let Se=u=>u.estados.findIndex(d=>d==="falta"||d==="medias"),Ae=0;function Le(u,d,E,v){if(d<5&&u.estados[d]!=="hecho")return 0;d===5&&(E*=.5);let k=v?7:11,T=u.n*.16;return Math.sin(E*Math.PI)*k*(Math.sin(E*5.2-Ae*.85+T+d*1.7)*.7+Math.sin(E*2.1+Ae*.43-T*1.9+d)*.5)}function ja(u,d,E){let v=J.findIndex(m=>d<m),k=v<0?5:v,T=k?K(k-1):0,$=K(k);return u.y+Le(u,k,(d-T)/($-T),E)}let xa=u=>[u?K(u-1):0,K(u)];function wa(u){te=0;let d=Math.min(48,u-U||16)/1e3,E=u/1e3;U=u,Q()||(Ae+=d);let v=Q()?1:Math.min(1,(u-oe)/1100),k=1-(1-v)**4,T=g>=0?g:f;o.clearRect(0,0,l,c),J.forEach((m,y)=>{let x=Ke[y]*=Math.exp(-d*5),j=o.createLinearGradient(0,0,0,c),b=.1+Math.min(.32,x*.09);j.addColorStop(0,A("tinta",0)),j.addColorStop(.12,A("tinta",b)),j.addColorStop(.88,A("tinta",b)),j.addColorStop(1,A("tinta",0)),o.fillStyle=j,o.fillRect(m-.5,0,1,c)}),o.save(),o.beginPath(),o.rect(0,0,l*k,c),o.clip();let $=!1;if(s.forEach((m,y)=>{let x=m.meta-m.y;Math.abs(x)>.1&&!Q()?(m.y+=x*(1-Math.exp(-d*14)),$=!0):m.y=m.meta;let j=y===T,b=j?1:m.apagado?.3:.55,z=m.y;if(m.estados.forEach((P,V)=>{let[C,R]=xa(V),Me=Te?.id===m.id&&Te.paso===V;if(o.lineWidth=j?2:1,o.setLineDash(P==="hecho"||Me?[]:P==="noaplica"?[1,5]:[3,6]),o.strokeStyle=Me?A("marcha",1):P==="hecho"?A("senal",b*.72):P==="noaplica"?A("gris",b):A("falta",b*.62),o.beginPath(),Me)for(let F=C;F<=R;F+=3){let ke=(F-C)/(R-C),Ca=Math.sin(ke*Math.PI)*9,Ea=Math.sin(ke*34-E*13)*Math.sin(ke*7+E*3);F===C?o.moveTo(F,z):o.lineTo(F,z+Ca*Ea)}else if(P==="hecho"){o.moveTo(C,z);for(let F=1;F<=18;F++)o.lineTo(C+(R-C)*F/18,z+Le(m,V,F/18,j))}else o.moveTo(C,z),o.lineTo(R,z);o.stroke()}),Se(m)<0){o.setLineDash([]),o.strokeStyle=A("senal",b*.72),o.beginPath(),o.moveTo(J[4],z);for(let P=1;P<=10;P++)o.lineTo(J[4]+(l-J[4])*P/10,z+Le(m,5,P/10,j));o.stroke()}o.setLineDash([]),m.estados.forEach((P,V)=>{let C=K(V),R=j?5:1.7;o.beginPath(),o.arc(C,z,R,0,He),P==="hecho"?(o.fillStyle=A("senal",Math.min(1,b+.25)),o.fill()):(o.fillStyle="#0a0c10",o.fill(),o.lineWidth=j?2:1.1,o.strokeStyle=P==="noaplica"?A("gris",b):A("falta",Math.min(1,b+.3)),o.stroke())})}),!Q()){o.globalCompositeOperation="lighter";for(let[m,y]of s.entries()){let x=m===T,j=Se(y)<0?l:K(Se(y));for(let b of x?y.paquetes:y.paquetes.slice(0,1)){if(b.choque>0){b.choque-=d*2.4,o.strokeStyle=A("falta",Math.max(0,b.choque)*(x?.9:.5)),o.lineWidth=1,o.beginPath(),o.arc(j,y.y,(1-b.choque)*(x?18:7)+2,0,He),o.stroke(),b.choque<=0&&(b.x=-40-260*Math.random());continue}let z=b.x;if(b.x+=b.v*d*(x?1.5:1),J.forEach((C,R)=>{z<C&&b.x>=C&&C<j&&(Ke[R]+=.6)}),b.x>=j){j===l?b.x=-40-300*Math.random():b.choque=1;continue}if(b.x<0)continue;let P=x?70:34,V=o.createLinearGradient(b.x-P,0,b.x,0);V.addColorStop(0,A("senal",0)),V.addColorStop(1,A("tinta",x?1:y.apagado?.5:.85)),o.strokeStyle=V,o.lineWidth=x?2.6:1.3,o.beginPath();for(let C=0;C<=6;C++){let R=Math.max(0,b.x-P+P*C/6);o.lineTo(R,ja(y,R,x))}o.stroke()}}pe=pe.filter(m=>(m.t+=d/.9)<1);for(let m of pe){let y=s.find(j=>j.id===m.id);if(!y)continue;let x=1-(1-m.t)**3;o.strokeStyle=A("senal",1-m.t),o.lineWidth=2*(1-m.t)+.5,o.beginPath(),o.arc(K(m.paso),y.y,5+x*90,0,He),o.stroke()}o.globalCompositeOperation="source-over"}o.restore(),(!Q()||$)&&!document.hidden&&l&&G()}let G=()=>{te||=requestAnimationFrame(wa)},_e=u=>{let d=u.clientY-e.getBoundingClientRect().top,E=-1,v=1e9;return s.forEach((k,T)=>{let $=Math.abs(k.y-d);$<v&&(v=$,E=T)}),E},Ye=u=>{if(u===g)return;g=u,me(),G();let d=s[u];n(d?{id:d.id,nombre:d.nombre,y:d.meta}:null)};return e.addEventListener("pointermove",u=>{u.pointerType==="mouse"&&Ye(_e(u))}),e.addEventListener("pointerleave",()=>Ye(-1)),e.addEventListener("click",u=>{let d=s[_e(u)];d&&a(d.id)}),document.addEventListener("visibilitychange",()=>{U=0,document.hidden||G()}),r.addEventListener("change",G),new ResizeObserver(ya).observe(e),{poner(u,d){!s.length&&u.length&&(oe=performance.now());let E=new Map(s.map(v=>[v.id,v]));s=u.map((v,k)=>{let T=Aa(v.carpeta),$=E.get(v.carpeta);return{n:k,id:v.carpeta,nombre:v.nombre,y:$?.y??NaN,meta:$?.meta??0,estados:M.map(m=>v.pasos[m].estado),apagado:!d.has(v.carpeta),paquetes:$?.paquetes??[0,1,2,3].map(m=>({x:(T+m*.27)%1*(l||1400)-60,v:90+130*((T*7+m*.31)%1),choque:0}))}}),f=s.findIndex(v=>v.id===h),g=-1,me(),G()},elegir(u){h=u,f=s.findIndex(d=>d.id===u),me(),G()},trabajar(u){Te=u,G()},cerrar(u,d){Q()||(pe.push({id:u,paso:d,t:0}),G())},pausar(u){q=u,U=0,G()}}}var La={hecho:"hecho",medias:"a medias",falta:"falta",noaplica:"no aplica"},Ma={listo:!1,raiz:"",cuenta:"",portfolio:"",dominio:"",zona:"",textos:"claude"},H,ka=matchMedia("(prefers-reduced-motion: reduce)"),i={proyectos:[],cuando:0,trabajo:null,elegido:null,filtro:"faltan",busca:"",panel:"consola",ajustes:Ma,version:"",fichas:new Map,revisando:!1,avisoGithub:null},ia;function ze(e){let a=p("#aviso");a.replaceChildren(t("p",{},e),t("button",{type:"button",onclick:()=>{a.hidden=!0}},"Cerrar")),a.hidden=!1,clearTimeout(ia),ia=setTimeout(()=>{a.hidden=!0},9e3)}var O=e=>async(...a)=>{try{await e(...a)}catch(n){ze(_(n))}};function ua(e){let a=Math.round((Date.now()-e)/6e4);if(a<1)return"ahora mismo";if(a<60)return`hace ${a} min`;let n=Math.round((new Date().setHours(0,0,0,0)-new Date(e).setHours(0,0,0,0))/864e5);return n<1?`hace ${Math.round(a/60)} h`:n===1?"ayer":n<60?`hace ${n} d\xEDas`:`hace ${Math.round(n/30)} meses`}var sa=e=>e.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),$a=e=>new Intl.ListFormat("es",{type:"conjunction"}).format(e),he=e=>e.fuera?"fuera":e.faltan.length?"faltan":"hechos",Re=()=>i.proyectos.filter(e=>he(e)===i.filtro&&sa(`${e.nombre} ${e.carpeta}`).includes(sa(i.busca))),Fe=()=>i.proyectos.find(e=>e.carpeta===i.elegido)??null,Y=()=>i.trabajo?.estado==="en marcha",ue=e=>i.trabajo?.carpeta===e.carpeta?i.trabajo:null,W,qa=()=>ra(p("#lienzo"),{alElegir:e=>{let a=i.proyectos.find(n=>n.carpeta===e);a&&(he(a)!==i.filtro&&(i.filtro=he(a),i.busca=p("#buscar").value=""),ma(e,{raton:!0}))},alSenalar:e=>{let a=p("#etiqueta");a.hidden=!e,e&&(a.textContent=e.nombre,a.style.translate=`0 ${Math.max(0,e.y-26)}px`)}}),da=()=>document.querySelectorAll("[data-filtro]");function Z(){let e={faltan:0,hechos:0,fuera:0};for(let a of i.proyectos)e[he(a)]++;for(let a of da()){let n=a.dataset.filtro;a.setAttribute("aria-pressed",String(n===i.filtro)),p("b",a).textContent=String(e[n])}p("#revisado").textContent=i.revisando?"Revisando\u2026":i.avisoGithub?"GitHub no responde":i.cuando?`Revisado ${ua(i.cuando)}`:"",p("#revisar").disabled=i.revisando,document.body.classList.toggle("revisando",i.revisando)}function xe(){let e=i.proyectos.filter(o=>!o.fuera),a=new Set(i.filtro==="fuera"&&!i.busca?[]:Re().map(o=>o.carpeta)),n=[...e].sort((o,r)=>r.faltan.length-o.faltan.length||r.fecha-o.fecha);W.poner(n,a),p("#puertas").replaceChildren(...M.map(o=>{let r=e.filter(l=>l.faltan.includes(o)).length;return t("li",{},t("b",{},N[o]),t(r?"span.pend":"span",{},r?r===1?"falta en 1":`falta en ${r}`:"completo"))})),p("#telar-resumen").textContent=`${e.length} proyectos. ${M.map(o=>`${N[o]}: falta en ${e.filter(r=>r.faltan.includes(o)).length}`).join(". ")}.`}var Da=e=>t("span.traza",{"aria-hidden":!0},M.map(a=>t("i",{"data-e":ue(e)?.pasos.find(n=>n.paso===a)?.estado==="en marcha"?"marcha":e.pasos[a].estado})));function Ha(e){return ue(e)?.estado==="en marcha"?"publicando":e.faltan.length?e.faltan.length===M.filter(a=>e.pasos[a].estado!=="noaplica").length?"falta todo":`falta ${$a(e.faltan.map(a=>N[a].toLowerCase()))}`:"completo"}function X(){let e=Re(),a=document.activeElement?.closest("#lista button")?.dataset.id;p("#lista").replaceChildren(...e.map(o=>t("li",{},t("button",{type:"button","data-id":o.carpeta,"aria-current":o.carpeta===i.elegido?"true":null,onclick:r=>ma(o.carpeta,{raton:r.detail>0,abrir:!0})},t("b",{},o.nombre),t("time",{},ua(o.fecha)),Da(o),t("small",{},Ha(o)))))),a&&D(`#lista [data-id="${CSS.escape(a)}"]`)?.focus();let n=p("#vacia");n.hidden=e.length>0,n.textContent=i.proyectos.length?i.busca?`Nada con \xAB${i.busca}\xBB en esta lista.`:i.filtro==="faltan"?"Todo publicado. No queda ning\xFAn hilo suelto.":i.filtro==="fuera"?"No has apartado ning\xFAn proyecto.":"Todav\xEDa no hay ninguno completo.":i.revisando?"Leyendo tus proyectos\u2026":"No hay carpetas de proyectos en la que has elegido. Puedes cambiarla en Ajustes."}function za(e,a){let{pasos:n}=e,o=i.ajustes,r=n.demo.url??(o.zona?`${o.zona}/proyecto/${e.slug}`:`${e.slug}, en workers.dev`);return{repo:n.repo.estado==="medias"?"Subir a GitHub los commits pendientes":`Crear ${o.cuenta}/${e.carpeta}, ${e.privado?"privado":"p\xFAblico"}, y subir el c\xF3digo`,demo:`Desplegar en ${r.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,"")}`,capturas:n.demo.estado==="noaplica"?"Preparar las im\xE1genes que haya en su carpeta":"Fotografiar la demo en escritorio y m\xF3vil",ficha:o.textos==="claude"?"Redactar los textos con Claude (gasta de tu suscripci\xF3n)":"Preparar un borrador con lo que dice el README",tarjeta:"A\xF1adirla a la portada y subir el portfolio"}[a]}function Ra(e,a){return t("a",{href:e,onclick:n=>{n.preventDefault(),H.abrir(e)}},a)}function Fa(e,a){let n=e.pasos[a],o=ue(e)?.pasos.find(f=>f.paso===a),r=o&&Y()&&o.estado!=="hecho",l=r?o.estado==="en marcha"?"marcha":o.estado==="espera"?"espera":n.estado:n.estado,c=e.faltan.includes(a),s=!e.gestionada&&!["repo","demo"].includes(a),h=f=>O(()=>le(e,{noAplica:f?[...e.noAplica,a]:e.noAplica.filter(g=>g!==a)}));return t("li",{"data-e":l},t("span.estado",{},ne(l)),t("div",{},t("h3",{},N[a],t("span.oculto",{},`, ${r?l==="marcha"?"en marcha":"en espera":La[n.estado]}`)),t("p",{},n.url&&n.estado!=="falta"?Ra(n.url,n.nota):n.nota),n.avisos.map(f=>t("p.nota",{},f))),t("div.acciones",{},!Y()&&!s&&(c?t("button.chico",{type:"button","aria-label":`Hacer s\xF3lo ${N[a]}`,onclick:()=>ve(e,[a])},"S\xF3lo este"):e.gestionada&&n.estado==="hecho"&&["capturas","tarjeta"].includes(a)&&t("button.chico",{type:"button","aria-label":`Repetir ${N[a]}`,onclick:()=>ve(e,[a])},"Repetir")),!Y()&&c&&t("button.chico",{type:"button","aria-label":`${N[a]} no aplica`,onclick:h(!0)},"No aplica"),!Y()&&e.noAplica.includes(a)&&n.estado==="noaplica"&&t("button.chico",{type:"button","aria-label":`${N[a]} s\xED aplica`,onclick:h(!1)},"S\xED aplica")))}var Na=e=>new Date(e).toLocaleTimeString("es-ES"),pa=e=>t("p",{"data-paso":e.paso},t("time",{},Na(e.t)),t("b",{},e.paso),t("span",{},e.texto));function Ga(e){let a=ue(e);return a?t("div.registro",{role:"log","aria-label":"Registro de la publicaci\xF3n",tabindex:0},a.lineas.map(pa),a.estado==="hecho"&&t("p.final",{},`Hecho en ${Math.max(1,Math.round(((a.fin??0)-a.inicio)/1e3))} s.`)):e.faltan.length?t("div.plan",{},t("p",{},"Al publicar, sin m\xE1s preguntas:"),t("ol",{},e.faltan.map(n=>t("li",{},t("b",{},N[n]),t("span",{},za(e,n))))),e.git.sinGuardar>0&&e.pasos.repo.estado==="hecho"&&t("p.nota",{},"Tus cambios sin guardar no se tocan: haz t\xFA el commit cuando quieras.")):t("div.plan",{},t("p",{},"No le falta nada. Si algo se cae o se queda sin subir, volver\xE1 a salir en \xABPor publicar\xBB."),e.mensaje&&t("p.nota",{},`\xDAltimo commit: ${e.mensaje}`))}function Ia(e){if(!e.gestionada)return t("div.plan",{},t("p",{},"Su tarjeta est\xE1 hecha a mano en el portfolio. Los textos se cambian all\xED."));let a=i.fichas.get(e.carpeta);if(a===void 0)return H.leerFicha(e.carpeta).then(s=>{i.fichas.set(e.carpeta,s),i.elegido===e.carpeta&&i.panel==="ficha"&&be()},s=>ze(_(s))),t("div.plan",{},t("p",{},"Abriendo la ficha\u2026"));let n=a??{},o=i.ajustes.textos==="claude",r=(s,h,f,g,q=!1)=>t("label",{},t("span",{},h),t(q?"textarea":"input",{name:s,value:f??"",maxlength:g,rows:q?4:null,spellcheck:"true",lang:"es",required:["titulo","sub","texto","stack"].includes(s)})),l=[0,1,2].map(s=>n.datos?.[s]??{nombre:"",valor:""}),c=(s,h)=>t("label.color",{},t("span",{},h),t("input",{type:"color",name:s,value:n.colores?.[s]||{fondo:"#101114",tinta:"#f1f1ef",acento:"#56e3c4"}[s]}));return t("form.ficha",{autocomplete:"off",oninput:()=>{we=!0},onsubmit:O(async s=>{s.preventDefault();let h=new FormData(s.target),f=q=>String(h.get(q)??""),g=await H.guardarFicha(e.carpeta,{...n,titulo:f("titulo"),categoria:f("categoria"),sub:f("sub"),texto:f("texto"),stack:f("stack"),repo:f("repo"),app:h.has("app"),seccion:h.has("juego")?"juegos":"productos",alts:n.alts??[],datos:[0,1,2].map(q=>({nombre:f(`dn${q}`),valor:f(`dv${q}`)})),colores:{fondo:f("fondo"),tinta:f("tinta"),acento:f("acento")},...f("descarga")?{descarga:f("descarga")}:{descarga:void 0}});i.fichas.set(e.carpeta,g.ficha),Ne(g.proyecto),i.panel="tarjeta",ee()})},!a&&t("p",{},o?"Todav\xEDa no hay textos. Claude los redacta al publicar, o puedes escribirlos t\xFA.":"Todav\xEDa no hay textos. Al publicar se saca un borrador del README, o puedes escribirlos t\xFA."),t("div.dos",{},r("titulo","T\xEDtulo",n.titulo,32),r("categoria","Qu\xE9 es",n.categoria,48)),r("sub","Titular",n.sub,70),r("texto","Descripci\xF3n",n.texto,320,!0),t("fieldset",{},t("legend",{},"Datos"),l.map((s,h)=>t("div.dato",{},t("input",{name:`dn${h}`,value:s.nombre,"aria-label":`Nombre del dato ${h+1}`,maxlength:20}),t("input",{name:`dv${h}`,value:s.valor,"aria-label":`Valor del dato ${h+1}`,maxlength:180})))),r("stack","Stack",n.stack,130),r("repo","Descripci\xF3n en GitHub",n.repo,180),r("descarga","Enlace de descarga (si es un programa)",n.descarga,300),t("div.colores",{},c("fondo","Fondo"),c("tinta","Tinta"),c("acento","Acento"),t("label.marca",{},t("input",{type:"checkbox",name:"app",value:"1",checked:n.app}),t("span",{},"Es una app de escritorio")),t("label.marca",{},t("input",{type:"checkbox",name:"juego",value:"1",checked:n.seccion==="juegos"}),t("span",{},"Va en Juegos"))),t("div.pie",{},t("button.boton.fuerte",{type:"submit"},"Guardar y ver la tarjeta"),!Y()&&t("button.boton",{type:"button",onclick:()=>ve(e,["ficha"])},o?a?"Volver a redactar con Claude":"Redactar con Claude":a?"Volver a sacarla del README":"Sacar un borrador del README")))}function Oa(e){let a=t("div.vistas");if(e.gestionada&&e.redactada){let n=t("iframe",{title:`Vista previa de la tarjeta de ${e.nombre}`,tabindex:-1}),o=t("div.previa",{},n),r=i.ajustes.portfolio?1240:660;n.style.width=`${r}px`;let l=()=>{let c=n.contentDocument?.querySelector("main")?.offsetHeight||700,s=o.clientWidth/r;s&&(n.style.height=`${c}px`,n.style.transform=`scale(${s})`,o.style.height=`${Math.round(c*s)}px`)};new ResizeObserver(l).observe(o),n.addEventListener("load",l),H.previa(e).then(c=>{c&&(n.srcdoc=c)},c=>ze(_(c))),a.append(o,t("p.nota",{},i.ajustes.portfolio?e.pasos.tarjeta.estado==="hecho"?"As\xED queda con los textos guardados. \xABRepetir\xBB en Tarjeta la actualiza en el portfolio.":"As\xED saldr\xE1 en la portada.":"As\xED quedar\xEDa en un portfolio. Elige el tuyo en Ajustes para publicarla."))}return a.append(...e.imagenes.map((n,o)=>t("img",{src:H.imagen(n),alt:`Captura ${o+1} de ${e.nombre}`,loading:"lazy",style:`--i:${o}`}))),a.childElementCount||a.append(t("p",{},e.pasos.tarjeta.estado==="hecho"?"La tarjeta ya est\xE1 en el portfolio y no lleva capturas.":"Aqu\xED ver\xE1s la tarjeta y las capturas en cuanto existan.")),a}function be(){let e=Fe(),a=D("#panel");if(!(!e||!a)){for(let n of document.querySelectorAll("[data-panel]")){let o=n.dataset.panel===i.panel;n.setAttribute("aria-selected",String(o)),n.tabIndex=o?0:-1}if(a.setAttribute("aria-labelledby",`tab-${i.panel}`),a.replaceChildren({consola:Ga,ficha:Ia,tarjeta:Oa}[i.panel](e)),i.panel==="consola"){let n=D(".registro",a);n&&(n.scrollTop=n.scrollHeight)}}}function Va(e,a){if(ka.matches){e.textContent=a;return}let n="/\\|-_=+*<>[]",o=performance.now(),r=280;(function l(c){if(!e.isConnected)return;let s=Math.floor(Math.min(1,(c-o)/r)*a.length);e.textContent=a.slice(0,s)+[...a.slice(s)].map(h=>h===" "?" ":n[Math.floor(Math.random()*n.length)]).join(""),s<a.length&&requestAnimationFrame(l)})(o)}var la=(e,a)=>String(new FormData(e.target).get(a)??"").trim(),Wa=e=>{let a=e.pasos.find(n=>n.estado==="en marcha");return a?N[a.paso]:"Preparando"};function ee({raton:e=!1}={}){we=!1;let a=Fe(),n=p("#detalle");if(!a){n.replaceChildren();return}let o=ue(a),r=o?.estado==="en marcha",l=Y()&&!r,c=document.activeElement,s=c&&n.contains(c)?c.getAttribute("aria-label")??c.id:null,h=t("span",{"aria-hidden":!0},a.nombre),f=(g,q)=>t("button",{type:"button",role:"tab",id:`tab-${g}`,"data-panel":g,"aria-controls":"panel",onclick:()=>{i.panel=g,be()},onkeydown:U=>{let te=["consola","ficha","tarjeta"],oe=U.key==="ArrowRight"?1:U.key==="ArrowLeft"?-1:0;oe&&(U.preventDefault(),i.panel=te[(te.indexOf(g)+oe+3)%3]??g,be(),p(`#tab-${i.panel}`).focus())}},q);n.replaceChildren(t("div.ficha-proyecto",{},t("button.volver",{type:"button",onclick:()=>{document.body.classList.remove("abierto"),D("#lista [aria-current]")?.focus()}},"Volver a la lista"),t("h2",{},t("span.oculto",{},a.nombre),h),t("p.resumen",{},a.resumen||"Sin descripci\xF3n todav\xEDa."),t("div.mando",{},r&&o?t("button.boton.parar",{type:"button",id:"principal",onclick:O(()=>H.parar())},"Parar"):a.faltan.length&&!a.fuera?t("button.boton.fuerte",{type:"button",id:"principal",disabled:l,onclick:()=>ve(a)},"Publicar"):t("p.listo",{},ne(a.fuera?"noaplica":"hecho"),a.fuera?"Apartado":"Publicado"),r&&o?t("p",{role:"status"},`${Wa(o)}: paso ${Math.min(o.pasos.length,o.pasos.filter(g=>g.estado==="hecho").length+1)} de ${o.pasos.length}`):l?t("p",{},`Se est\xE1 publicando ${i.trabajo?.nombre??"otro proyecto"}.`):o?.error?t("p.error",{role:"alert"},o.error):a.faltan.length&&!a.fuera?t("p",{},a.faltan.length===1?"Le falta un paso.":`Le faltan ${a.faltan.length} pasos.`):null),t("ol.pasos",{},M.map(g=>Fa(a,g))),t("details.opciones",{},t("summary",{},"Opciones del proyecto"),t("form",{onsubmit:g=>{g.preventDefault(),O(()=>le(a,{slug:la(g,"slug")}))()}},t("label",{},t("span",{},"Direcci\xF3n: /proyecto/"),t("input",{name:"slug",value:a.slug,spellcheck:"false",maxlength:49})),t("button.chico",{type:"submit"},"Guardar")),a.gestionada&&t("form",{onsubmit:g=>{g.preventDefault(),O(()=>le(a,{captura:la(g,"captura")}))()}},t("label",{},t("span",{},"Capturar desde: \u2026/"),t("input",{name:"captura",value:a.captura,placeholder:"la portada",spellcheck:"false",maxlength:80})),t("button.chico",{type:"submit","aria-label":"Guardar la ruta de las capturas"},"Guardar")),a.pasos.repo.estado==="falta"&&t("label.marca",{},t("input",{type:"checkbox",checked:a.privado,onchange:g=>{O(()=>le(a,{privado:g.target.checked}))()}}),t("span",{},"Crear el repositorio privado")),t("button.chico",{type:"button",onclick:O(()=>le(a,{fuera:!a.fuera}))},a.fuera?"Devolver a la lista":"Apartar: no es para el portfolio"))),t("div.salida",{},t("div.pestanas",{role:"tablist","aria-label":"Detalle"},f("consola","Consola"),f("ficha","Ficha"),f("tarjeta","Tarjeta")),t("div.panel",{id:"panel",role:"tabpanel"}))),be(),s&&(n.querySelector(`[aria-label="${CSS.escape(s)}"]`)??document.getElementById(s))?.focus(),e&&Va(h,a.nombre)}var we=!1;function ce(){Z(),xe(),X(),ee()}function ma(e,{raton:a=!1,abrir:n=!1}={}){i.elegido=e,i.panel="consola",W.elegir(e),Z(),xe(),X(),ee({raton:a}),D(`#lista [data-id="${CSS.escape(e)}"]`)?.scrollIntoView({block:"nearest"}),n&&(document.body.classList.add("abierto"),matchMedia("(max-width: 820px)").matches&&(p("#detalle").focus({preventScroll:!0}),scrollTo(0,0)))}function Ne(e){let a=i.proyectos.findIndex(n=>n.carpeta===e.carpeta);a>=0&&(i.proyectos[a]=e),Z(),xe(),X()}async function le(e,a){let n=await H.cambiarProyecto(e.carpeta,a);Ne(n),"fuera"in a&&ye(),ee()}var ve=O(async(e,a=[])=>{i.panel="consola",i.trabajo=await H.publicar(e.carpeta,a),ce()});function ye(){let e=Re();e.some(a=>a.carpeta===i.elegido)||(i.elegido=e[0]?.carpeta??null,W.elegir(i.elegido))}var je=O(async e=>{if(!i.revisando){i.revisando=!0,Z();try{fa(await H.revisar(e))}finally{i.revisando=!1,Z(),i.proyectos.length||X()}}});function fa(e){Object.assign(i,{proyectos:e.proyectos,cuando:e.cuando,avisoGithub:e.avisoGithub}),Fe()||(ye(),W.elegir(i.elegido)),Z(),xe(),X(),we||ee()}function ca(e){let a=i.trabajo,n=i.proyectos.find(r=>r.carpeta===e.carpeta);if(a?.carpeta===e.carpeta)for(let r of e.pasos)r.estado==="hecho"&&a.pasos.find(l=>l.paso===r.paso)?.estado!=="hecho"&&W.cerrar(e.carpeta,M.indexOf(r.paso));i.trabajo=e;let o=e.estado==="en marcha"?e.pasos.find(r=>r.estado==="en marcha"):void 0;W.trabajar(o?{id:e.carpeta,paso:M.indexOf(o.paso)}:null),document.title=e.estado==="en marcha"?`Publicando ${e.nombre}`:"Publicador",e.pasos.some(r=>r.paso==="ficha"&&r.estado==="hecho")&&i.fichas.delete(e.carpeta),n&&(X(),(!we||i.elegido===e.carpeta)&&ee()),e.estado!=="en marcha"&&!document.hasFocus()&&dispatchEvent(new Event("blur"))}function Ba(e){let a=i.elegido===i.trabajo?.carpeta?D(".registro"):null;if(i.trabajo?.lineas.push(e),a){let n=a.scrollHeight-a.scrollTop-a.clientHeight<60;a.append(pa(e)),n&&(a.scrollTop=a.scrollHeight)}}function ga(){na(H,i.ajustes,i.version,e=>{let a=e.raiz!==i.ajustes.raiz;i.ajustes=e,a&&(i.proyectos=[],i.elegido=null,i.fichas.clear()),ce(),je(!0)})}function Ua(){for(let r of da())r.addEventListener("click",()=>{i.filtro=r.dataset.filtro,ye(),ce(),p(".lista").scrollTop=0});let e=p("#buscar");e.addEventListener("input",()=>{i.busca=e.value,ye(),ce()}),p("#revisar").addEventListener("click",()=>{je(!0)}),p("#ajustar").addEventListener("click",ga),document.addEventListener("keydown",r=>{let l=document.activeElement;r.key==="Escape"&&document.body.classList.contains("ajustando")&&i.ajustes.listo&&ge(),r.key==="/"&&!/INPUT|TEXTAREA/.test(l?.tagName??"")&&!document.body.classList.contains("ajustando")&&(r.preventDefault(),e.focus());let c=l?.closest("#lista button");if(c&&(r.key==="ArrowDown"||r.key==="ArrowUp")){let s=(r.key==="ArrowDown"?c.parentElement?.nextElementSibling:c.parentElement?.previousElementSibling)?.firstElementChild;s instanceof HTMLElement&&(r.preventDefault(),s.focus())}});let a=!1,n=()=>W.pausar(a||!H.demo&&!document.hasFocus()&&!Y());addEventListener("blur",n),addEventListener("focus",n);let o=r=>{a=r,W.pausar(r),p("#pausa span").textContent=r?"Reanudar":"Pausar",p("#pausa path").setAttribute("d",r?"M5 3v10l8-5z":"M5 3v10M11 3v10");try{localStorage.setItem("pausa",r?"1":"")}catch{}};p("#pausa").addEventListener("click",()=>o(!a));try{localStorage.getItem("pausa")&&o(!0)}catch{}addEventListener("focus",()=>{i.ajustes.listo&&Date.now()-i.cuando>12e4&&je(!1)})}async function ba(e){H=e,W=qa(),document.documentElement.classList.toggle("demo",e.demo),Ua(),e.al("trabajo",ca),e.al("proyecto",Ne),e.al("linea",Ba),e.al("conexion",aa),await O(async()=>{let a=await e.estado();if(Object.assign(i,{ajustes:a.ajustes,version:a.version}),!a.ajustes.listo){ga();return}a.revision?fa(a.revision):ce(),a.trabajo&&ca(a.trabajo),await je(!1)})(),setInterval(Z,6e4)}var ha={marea:{titulo:"Marea",categoria:"Tablas de mareas",sub:"Sabe a qu\xE9 hora se queda sin playa",texto:"Dibuja la marea del d\xEDa en tu cala y avisa cu\xE1ndo empieza a subir. Los c\xE1lculos se hacen en el navegador, tambi\xE9n sin cobertura.",datos:[{nombre:"C\xE1lculo",valor:"Suma 37 componentes arm\xF3nicas por puerto."},{nombre:"Sistema",valor:"Un service worker guarda el a\xF1o entero de cada cala."}],stack:"TypeScript \xB7 Canvas \xB7 Service Worker \xB7 Vite",repo:"Tablas de mareas que funcionan sin cobertura.",app:!1,alts:["Curva de la marea de hoy"],colores:{fondo:"#06262b",tinta:"#eefaf6",acento:"#7be0c3"},seccion:"productos"},taller:{titulo:"Taller",categoria:"Agenda para un taller de bicis",sub:"Cada bici, con su aver\xEDa y su fecha",texto:"Re\xFAne las reparaciones de la semana en un tablero y avisa al cliente cuando la bici est\xE1 lista.",datos:[{nombre:"Sistema",valor:"Un Worker con D1 y avisos por correo."}],stack:"JavaScript \xB7 Cloudflare Workers \xB7 D1",repo:"Agenda de reparaciones para talleres de bicicletas.",app:!1,alts:["Tablero de reparaciones"],colores:{fondo:"#f2efe6",tinta:"#1c1b18",acento:"#b8431f"},seccion:"productos"},muestra:{titulo:"Proyecto",categoria:"Proyecto de ejemplo",sub:"Textos de muestra",texto:"En la aplicaci\xF3n, aqu\xED van los textos que redacta Claude despu\xE9s de leer el proyecto.",datos:[],stack:"JavaScript \xB7 HTML \xB7 CSS",repo:"Proyecto de ejemplo.",app:!1,alts:[],colores:{fondo:"#1a1f2b",tinta:"#e7ecf3",acento:"#56e3c4"},seccion:"productos"}};var Ge={marea:`<!doctype html><html lang="es"><meta charset="utf-8"><title>Vista previa</title><base href="%BASE%/"><link rel="stylesheet" href="/styles.css"><style>/* Publicador: tarjetas generadas por el panel. Las de Productos comparten la construcci\xF3n de Cuadro y Caudal;
+   las de Juegos, la de las fichas de su secci\xF3n. Los colores vienen en el atributo style. */
+.gen { --pc-letra: Georgia, 'Times New Roman', serif; }
+.gen .pc-titulo { font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1; overflow-wrap: anywhere; }
+.gen-juego { background: var(--pc-fondo); }
+.gen-juego .gambit-escena { object-position: center 40%; }
+.gen-juego h3 { margin: 1.4rem 0 1.6rem; font: 700 clamp(2.6rem, 5vw, 5rem)/1 var(--font-body); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.gen-juego .gambit-genero { color: var(--pc-acento); }
+.gen-juego .gambit-jugar { background: var(--pc-acento); color: var(--pc-fondo); }
+.gen-juego .gambit-jugar:hover { background: var(--pc-tinta); }
+.gen-juego .gambit-enlaces a:hover { text-decoration-color: var(--pc-acento); }
+.gen-juego .gambit-enlaces a:focus-visible { outline-color: var(--pc-acento); }
 
-const $ = (s, d = document) => d.querySelector(s);
-const DEMO = window.publicadorDemo; // Sólo en la web: datos inventados y ningún servidor.
-const LLAVE = $('meta[name=llave]').content;
-const PASOS = { repo: 'Repo', demo: 'Demo', capturas: 'Capturas', ficha: 'Ficha', tarjeta: 'Tarjeta' };
-const CLAVES = Object.keys(PASOS);
-const DICE = { hecho: 'hecho', medias: 'a medias', falta: 'falta', noaplica: 'no aplica' };
-const calma = matchMedia('(prefers-reduced-motion: reduce)');
-const estado = { proyectos: [], cuando: 0, trabajo: null, elegido: null, filtro: 'faltan', busca: '', panel: 'consola', cuenta: '', dominio: '', fichas: new Map(), revisando: false, avisoGithub: null };
-
-// h('p.clase', { attr }, hijos…): todo entra como texto, nunca como HTML.
-function h(que, atributos = {}, ...hijos) {
-  const [etiqueta, ...clases] = que.split('.'), e = document.createElement(etiqueta);
-  if (clases.length) e.className = clases.join(' ');
-  for (const [k, v] of Object.entries(atributos)) {
-    if (v === null || v === undefined || v === false) continue;
-    if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (k === 'value') e.value = v; else e.setAttribute(k, v === true ? '' : v);
-  }
-  e.append(...hijos.flat().filter((x) => x !== null && x !== undefined && x !== false));
-  return e;
+@media (min-width: 900px) {
+    .pareja-pc--sola { grid-template-columns: minmax(0, 1fr); }
+    .pareja-pc--sola > article {
+        grid-row: auto;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        grid-template-rows: auto 1fr auto auto;
+        column-gap: clamp(2rem, 4vw, 4.5rem);
+    }
+    .pareja-pc--sola > article > * { grid-column: 1; }
+    .pareja-pc--sola > article > .pc-cabeza { justify-content: flex-start; }
+    .pareja-pc--sola > article > .pc-ventana { grid-column: 2; grid-row: 1 / 3; }
+    .pareja-pc--sola > article > :is(.case-facts, .case-links) { grid-column: 1 / -1; }
+    .pareja-pc--sola .case-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: clamp(1.5rem, 3vw, 3rem); border-bottom: 0; }
+    .pareja-pc--sola .case-facts div { display: block; }
+    .pareja-pc--sola .case-facts dt { margin-bottom: .4rem; }
 }
-const TRAZOS = { hecho: 'm3 8.5 3.2 3.2L13 5', falta: 'M8 4v5M8 11.8v.2', medias: 'M4 8h8', noaplica: 'M5 11 11 5', marcha: 'M8 2a6 6 0 1 1-6 6', espera: 'M8 8h.01' };
-function icono(nombre) {
-  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  s.setAttribute('viewBox', '0 0 16 16'); s.setAttribute('aria-hidden', 'true'); p.setAttribute('d', TRAZOS[nombre]); s.append(p);
-  return s;
+/* Publicador: fin */ html,body{margin:0;background:#fff;overflow:hidden!important} .pareja-pc{margin:0} .hidden-element{opacity:1!important;transform:none!important} a{pointer-events:none}</style><main><div class="pareja-pc pareja-pc--sola">
+<article id="marea" class="gen hidden-element" style="--pc-fondo:#06262b;--pc-tinta:#eefaf6;--pc-suave:#9db0af;--pc-linea:#345054;--pc-acento:#7be0c3" aria-labelledby="marea-title">
+    <div class="pc-cabeza">
+        <p class="case-index">Tablas de mareas</p>
+        <h3 id="marea-title" class="pc-titulo">Marea</h3>
+    </div>
+    <div class="pc-texto">
+        <p class="pc-sub">Sabe a qu\xE9 hora se queda sin playa</p>
+        <p>Dibuja la marea del d\xEDa en tu cala y avisa cu\xE1ndo empieza a subir. Los c\xE1lculos se hacen en el navegador, tambi\xE9n sin cobertura.</p>
+    </div>
+    <div class="pc-ventana">
+        <img src="media/marea/vista.webp" width="2160" height="1350" loading="lazy" style="opacity:1;animation:none" alt="Curva de la marea de hoy">
+    </div>
+    <dl class="case-facts">
+        <div><dt>C\xE1lculo</dt><dd>Suma 37 componentes arm\xF3nicas por puerto.</dd></div>
+        <div><dt>Sistema</dt><dd>Un service worker guarda el a\xF1o entero de cada cala.</dd></div>
+        <div><dt>Stack</dt><dd>TypeScript \xB7 Canvas \xB7 Service Worker \xB7 Vite</dd></div>
+    </dl>
+    <div class="case-links">
+
+    </div>
+</article>
+</div></main></html>`,taller:`<!doctype html><html lang="es"><meta charset="utf-8"><title>Vista previa</title><base href="%BASE%/"><link rel="stylesheet" href="/styles.css"><style>/* Publicador: tarjetas generadas por el panel. Las de Productos comparten la construcci\xF3n de Cuadro y Caudal;
+   las de Juegos, la de las fichas de su secci\xF3n. Los colores vienen en el atributo style. */
+.gen { --pc-letra: Georgia, 'Times New Roman', serif; }
+.gen .pc-titulo { font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1; overflow-wrap: anywhere; }
+.gen-juego { background: var(--pc-fondo); }
+.gen-juego .gambit-escena { object-position: center 40%; }
+.gen-juego h3 { margin: 1.4rem 0 1.6rem; font: 700 clamp(2.6rem, 5vw, 5rem)/1 var(--font-body); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.gen-juego .gambit-genero { color: var(--pc-acento); }
+.gen-juego .gambit-jugar { background: var(--pc-acento); color: var(--pc-fondo); }
+.gen-juego .gambit-jugar:hover { background: var(--pc-tinta); }
+.gen-juego .gambit-enlaces a:hover { text-decoration-color: var(--pc-acento); }
+.gen-juego .gambit-enlaces a:focus-visible { outline-color: var(--pc-acento); }
+
+@media (min-width: 900px) {
+    .pareja-pc--sola { grid-template-columns: minmax(0, 1fr); }
+    .pareja-pc--sola > article {
+        grid-row: auto;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        grid-template-rows: auto 1fr auto auto;
+        column-gap: clamp(2rem, 4vw, 4.5rem);
+    }
+    .pareja-pc--sola > article > * { grid-column: 1; }
+    .pareja-pc--sola > article > .pc-cabeza { justify-content: flex-start; }
+    .pareja-pc--sola > article > .pc-ventana { grid-column: 2; grid-row: 1 / 3; }
+    .pareja-pc--sola > article > :is(.case-facts, .case-links) { grid-column: 1 / -1; }
+    .pareja-pc--sola .case-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: clamp(1.5rem, 3vw, 3rem); border-bottom: 0; }
+    .pareja-pc--sola .case-facts div { display: block; }
+    .pareja-pc--sola .case-facts dt { margin-bottom: .4rem; }
 }
+/* Publicador: fin */ html,body{margin:0;background:#fff;overflow:hidden!important} .pareja-pc{margin:0} .hidden-element{opacity:1!important;transform:none!important} a{pointer-events:none}</style><main><div class="pareja-pc pareja-pc--sola">
+<article id="taller" class="gen hidden-element" style="--pc-fondo:#f2efe6;--pc-tinta:#1c1b18;--pc-suave:#676560;--pc-linea:#c7c5bd;--pc-acento:#b8431f" aria-labelledby="taller-title">
+    <div class="pc-cabeza">
+        <p class="case-index">Agenda para un taller de bicis</p>
+        <h3 id="taller-title" class="pc-titulo">Taller</h3>
+    </div>
+    <div class="pc-texto">
+        <p class="pc-sub">Cada bici, con su aver\xEDa y su fecha</p>
+        <p>Re\xFAne las reparaciones de la semana en un tablero y avisa al cliente cuando la bici est\xE1 lista.</p>
+    </div>
+    <div class="pc-ventana">
+        <img src="media/taller/vista.webp" width="2160" height="1350" loading="lazy" style="opacity:1;animation:none" alt="Tablero de reparaciones">
+    </div>
+    <dl class="case-facts">
+        <div><dt>Sistema</dt><dd>Un Worker con D1 y avisos por correo.</dd></div>
+        <div><dt>Stack</dt><dd>JavaScript \xB7 Cloudflare Workers \xB7 D1</dd></div>
+    </dl>
+    <div class="case-links">
 
-async function pide(ruta, cuerpo) {
-  if (DEMO) return DEMO.pide(ruta, cuerpo);
-  const r = await fetch(ruta, { method: cuerpo ? 'POST' : 'GET', headers: { 'x-publicador': LLAVE, 'content-type': 'application/json' }, body: cuerpo && JSON.stringify(cuerpo) })
-    .catch(() => { throw new Error('El Publicador está apagado. Ábrelo de nuevo con Publicador.cmd.'); });
-  const v = await r.json();
-  if (!r.ok) throw new Error(v.error);
-  return v;
+    </div>
+</article>
+</div></main></html>`,muestra:`<!doctype html><html lang="es"><meta charset="utf-8"><title>Vista previa</title><base href="%BASE%/"><link rel="stylesheet" href="/styles.css"><style>/* Publicador: tarjetas generadas por el panel. Las de Productos comparten la construcci\xF3n de Cuadro y Caudal;
+   las de Juegos, la de las fichas de su secci\xF3n. Los colores vienen en el atributo style. */
+.gen { --pc-letra: Georgia, 'Times New Roman', serif; }
+.gen .pc-titulo { font-size: clamp(2.6rem, 5vw, 5rem); line-height: 1; overflow-wrap: anywhere; }
+.gen-juego { background: var(--pc-fondo); }
+.gen-juego .gambit-escena { object-position: center 40%; }
+.gen-juego h3 { margin: 1.4rem 0 1.6rem; font: 700 clamp(2.6rem, 5vw, 5rem)/1 var(--font-body); letter-spacing: -.045em; overflow-wrap: anywhere; }
+.gen-juego .gambit-genero { color: var(--pc-acento); }
+.gen-juego .gambit-jugar { background: var(--pc-acento); color: var(--pc-fondo); }
+.gen-juego .gambit-jugar:hover { background: var(--pc-tinta); }
+.gen-juego .gambit-enlaces a:hover { text-decoration-color: var(--pc-acento); }
+.gen-juego .gambit-enlaces a:focus-visible { outline-color: var(--pc-acento); }
+
+@media (min-width: 900px) {
+    .pareja-pc--sola { grid-template-columns: minmax(0, 1fr); }
+    .pareja-pc--sola > article {
+        grid-row: auto;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        grid-template-rows: auto 1fr auto auto;
+        column-gap: clamp(2rem, 4vw, 4.5rem);
+    }
+    .pareja-pc--sola > article > * { grid-column: 1; }
+    .pareja-pc--sola > article > .pc-cabeza { justify-content: flex-start; }
+    .pareja-pc--sola > article > .pc-ventana { grid-column: 2; grid-row: 1 / 3; }
+    .pareja-pc--sola > article > :is(.case-facts, .case-links) { grid-column: 1 / -1; }
+    .pareja-pc--sola .case-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); column-gap: clamp(1.5rem, 3vw, 3rem); border-bottom: 0; }
+    .pareja-pc--sola .case-facts div { display: block; }
+    .pareja-pc--sola .case-facts dt { margin-bottom: .4rem; }
 }
-let relojAviso;
-function avisar(texto) {
-  const a = $('#aviso');
-  a.replaceChildren(h('p', {}, texto), h('button', { type: 'button', onclick: () => { a.hidden = true; } }, 'Cerrar'));
-  a.hidden = false; clearTimeout(relojAviso); relojAviso = setTimeout(() => { a.hidden = true; }, 9000);
-}
-const intenta = (fn) => async (...a) => { try { return await fn(...a); } catch (e) { avisar(e.message); } };
+/* Publicador: fin */ html,body{margin:0;background:#fff;overflow:hidden!important} .pareja-pc{margin:0} .hidden-element{opacity:1!important;transform:none!important} a{pointer-events:none}</style><main><div class="pareja-pc pareja-pc--sola">
+<article id="muestra" class="gen hidden-element" style="--pc-fondo:#1a1f2b;--pc-tinta:#e7ecf3;--pc-suave:#9fa4ad;--pc-linea:#434853;--pc-acento:#56e3c4" aria-labelledby="muestra-title">
+    <div class="pc-cabeza">
+        <p class="case-index">Proyecto de ejemplo</p>
+        <h3 id="muestra-title" class="pc-titulo">Proyecto</h3>
+    </div>
+    <div class="pc-texto">
+        <p class="pc-sub">Textos de muestra</p>
+        <p>En la aplicaci\xF3n, aqu\xED van los textos que redacta Claude despu\xE9s de leer el proyecto.</p>
+    </div>
+    <div class="pc-ventana">
+        <img src="media/muestra/vista.webp" width="2160" height="1350" loading="lazy" style="opacity:1;animation:none" alt="Captura de Proyecto">
+    </div>
+    <dl class="case-facts">
+        <div><dt>Stack</dt><dd>JavaScript \xB7 HTML \xB7 CSS</dd></div>
+    </dl>
+    <div class="case-links">
 
-function hace(t) {
-  const m = Math.round((Date.now() - t) / 60000);
-  if (m < 1) return 'ahora mismo';
-  if (m < 60) return `hace ${m} min`;
-  const d = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
-  if (d < 1) return `hace ${Math.round(m / 60)} h`;
-  if (d === 1) return 'ayer';
-  return d < 60 ? `hace ${d} días` : `hace ${Math.round(d / 30)} meses`;
-}
-const plano = (t) => t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const enumera = (l) => new Intl.ListFormat('es', { type: 'conjunction' }).format(l);
-const grupo = (p) => (p.fuera ? 'fuera' : p.faltan.length ? 'faltan' : 'hechos');
-const visibles = () => estado.proyectos.filter((p) => grupo(p) === estado.filtro && plano(`${p.nombre} ${p.carpeta}`).includes(plano(estado.busca)));
-const elegido = () => estado.proyectos.find((p) => p.carpeta === estado.elegido) ?? null;
-const enMarcha = () => estado.trabajo?.estado === 'en marcha';
-const suTrabajo = (p) => (estado.trabajo?.carpeta === p.carpeta ? estado.trabajo : null);
-
-const telar = crearTelar($('#lienzo'), {
-  alElegir: (id) => { const p = estado.proyectos.find((x) => x.carpeta === id); if (grupo(p) !== estado.filtro) { estado.filtro = grupo(p); estado.busca = $('#buscar').value = ''; } elegir(id, { raton: true }); },
-  alSenalar: (s) => { const e = $('#etiqueta'); e.hidden = !s; if (s) { e.textContent = s.nombre; e.style.translate = `0 ${Math.max(0, s.y - 26)}px`; } },
-});
-
-// ---------------------------------------------------------------- Pintar
-
-function pintarCabeza() {
-  const n = { faltan: 0, hechos: 0, fuera: 0 };
-  for (const p of estado.proyectos) n[grupo(p)]++;
-  for (const b of document.querySelectorAll('[data-filtro]')) { b.setAttribute('aria-pressed', b.dataset.filtro === estado.filtro); $('b', b).textContent = n[b.dataset.filtro]; }
-  $('#revisado').textContent = estado.revisando ? 'Revisando…' : estado.avisoGithub ? 'GitHub no responde' : estado.cuando ? `Revisado ${hace(estado.cuando)}` : '';
-  $('#revisar').disabled = estado.revisando;
-  document.body.classList.toggle('revisando', estado.revisando);
-}
-
-function pintarTelar() {
-  const dentro = estado.proyectos.filter((p) => !p.fuera), ven = new Set(estado.filtro === 'fuera' && !estado.busca ? [] : visibles().map((p) => p.carpeta));
-  // Los que tienen algo pendiente, juntos arriba: el corte de la señal dibuja lo que queda por hacer.
-  const orden = [...dentro].sort((a, b) => b.faltan.length - a.faltan.length || b.fecha - a.fecha);
-  telar.poner(orden, ven);
-  $('#puertas').replaceChildren(...CLAVES.map((k) => {
-    const faltan = dentro.filter((p) => p.faltan.includes(k)).length;
-    return h('li', {}, h('b', {}, PASOS[k]), h(faltan ? 'span.pend' : 'span', {}, faltan ? (faltan === 1 ? 'falta en 1' : `falta en ${faltan}`) : 'completo'));
-  }));
-  $('#telar-resumen').textContent = `${dentro.length} proyectos. ${CLAVES.map((k) => `${PASOS[k]}: falta en ${dentro.filter((p) => p.faltan.includes(k)).length}`).join('. ')}.`;
-}
-
-const traza = (p) => h('span.traza', { 'aria-hidden': true }, CLAVES.map((k) => h('i', { 'data-e': suTrabajo(p)?.pasos.find((x) => x.paso === k)?.estado === 'en marcha' ? 'marcha' : p.pasos[k].estado })));
-function resumen(p) {
-  if (suTrabajo(p)?.estado === 'en marcha') return 'publicando';
-  if (!p.faltan.length) return 'completo';
-  return p.faltan.length === CLAVES.filter((k) => p.pasos[k].estado !== 'noaplica').length ? 'falta todo' : `falta ${enumera(p.faltan.map((k) => PASOS[k].toLowerCase()))}`;
-}
-
-function pintarLista() {
-  const l = visibles(), foco = document.activeElement?.closest?.('#lista button')?.dataset.id;
-  $('#lista').replaceChildren(...l.map((p) => h('li', {}, h('button', { type: 'button', 'data-id': p.carpeta, 'aria-current': p.carpeta === estado.elegido ? 'true' : null, onclick: (e) => elegir(p.carpeta, { raton: e.detail > 0, abrir: true }) },
-    h('b', {}, p.nombre), h('time', {}, hace(p.fecha)), traza(p), h('small', {}, resumen(p))))));
-  if (foco) $(`#lista [data-id="${CSS.escape(foco)}"]`)?.focus();
-  const v = $('#vacia');
-  v.hidden = l.length > 0;
-  v.textContent = !estado.proyectos.length ? 'Leyendo tus proyectos…' : estado.busca ? `Nada con «${estado.busca}» en esta lista.` : estado.filtro === 'faltan' ? 'Todo publicado. No queda ningún hilo suelto.' : estado.filtro === 'fuera' ? 'No has apartado ningún proyecto.' : 'Todavía no hay ninguno completo.';
-}
-
-function hara(p, paso) {
-  const { pasos } = p;
-  return {
-    repo: pasos.repo.estado === 'medias' ? 'Subir a GitHub los commits pendientes' : `Crear ${estado.cuenta}/${p.carpeta}, ${p.privado ? 'privado' : 'público'}, y subir el código`,
-    demo: `Desplegar en ${(pasos.demo.url ?? `${estado.dominio}/proyecto/${p.slug}`).replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, '')}`,
-    capturas: pasos.demo.estado === 'noaplica' ? 'Preparar las imágenes que haya en su carpeta' : 'Fotografiar la demo en escritorio y móvil',
-    ficha: 'Redactar los textos con Claude (gasta de tu suscripción)',
-    tarjeta: 'Añadirla a la portada y subir el portfolio',
-  }[paso];
-}
-
-function filaPaso(p, k) {
-  const x = p.pasos[k], t = suTrabajo(p)?.pasos.find((y) => y.paso === k), corre = t && estado.trabajo.estado === 'en marcha' && t.estado !== 'hecho';
-  const e = corre ? { 'en marcha': 'marcha', espera: 'espera' }[t.estado] ?? x.estado : x.estado;
-  const pend = p.faltan.includes(k), manual = !p.gestionada && !['repo', 'demo'].includes(k);
-  const marca = (v) => intenta(() => cambiar(p, { noAplica: v ? [...p.noAplica, k] : p.noAplica.filter((y) => y !== k) }));
-  return h('li', { 'data-e': e },
-    h('span.estado', {}, icono(e)),
-    h('div', {}, h('h3', {}, PASOS[k], h('span.oculto', {}, `, ${corre ? (e === 'marcha' ? 'en marcha' : 'en espera') : DICE[x.estado]}`)),
-      h('p', {}, x.url && x.estado !== 'falta' ? h('a', { href: x.url, target: '_blank', rel: 'noreferrer' }, x.nota) : x.nota),
-      (x.avisos ?? []).map((a) => h('p.nota', {}, a))),
-    h('div.acciones', {},
-      !enMarcha() && !manual && (pend ? h('button.chico', { type: 'button', 'aria-label': `Hacer sólo ${PASOS[k]}`, onclick: () => publicar(p, [k]) }, 'Sólo este')
-        : p.gestionada && x.estado === 'hecho' && ['capturas', 'tarjeta'].includes(k) && h('button.chico', { type: 'button', 'aria-label': `Repetir ${PASOS[k]}`, onclick: () => publicar(p, [k]) }, 'Repetir')),
-      !enMarcha() && pend && h('button.chico', { type: 'button', 'aria-label': `${PASOS[k]} no aplica`, onclick: marca(true) }, 'No aplica'),
-      !enMarcha() && p.noAplica.includes(k) && x.estado === 'noaplica' && h('button.chico', { type: 'button', 'aria-label': `${PASOS[k]} sí aplica`, onclick: marca(false) }, 'Sí aplica')));
-}
-
-const hora = (t) => new Date(t).toLocaleTimeString('es-ES');
-const filaLinea = (l) => h('p', { 'data-paso': l.paso }, h('time', {}, hora(l.t)), h('b', {}, l.paso), h('span', {}, l.texto));
-
-function panelConsola(p) {
-  const t = suTrabajo(p);
-  if (t) return h('div.registro', { role: 'log', 'aria-label': 'Registro de la publicación', tabindex: 0 }, t.lineas.map(filaLinea), t.estado === 'hecho' && h('p.final', {}, `Hecho en ${Math.max(1, Math.round((t.fin - t.inicio) / 1000))} s.`));
-  if (!p.faltan.length) return h('div.plan', {}, h('p', {}, 'No le falta nada. Si algo se cae o se queda sin subir, volverá a salir en «Por publicar».'), p.mensaje && h('p.nota', {}, `Último commit: ${p.mensaje}`));
-  return h('div.plan', {}, h('p', {}, 'Al publicar, sin más preguntas:'), h('ol', {}, p.faltan.map((k) => h('li', {}, h('b', {}, PASOS[k]), h('span', {}, hara(p, k))))),
-    p.git.sinGuardar > 0 && p.pasos.repo.estado === 'hecho' && h('p.nota', {}, 'Tus cambios sin guardar no se tocan: haz tú el commit cuando quieras.'));
-}
-
-function panelFicha(p) {
-  if (!p.gestionada) return h('div.plan', {}, h('p', {}, 'Su tarjeta está hecha a mano en el portfolio. Los textos se cambian allí.'));
-  const f = estado.fichas.get(p.carpeta);
-  if (f === undefined) { pide(`/api/ficha?carpeta=${encodeURIComponent(p.carpeta)}`).then((v) => { estado.fichas.set(p.carpeta, v); if (estado.elegido === p.carpeta && estado.panel === 'ficha') pintarPanel(); }, (e) => avisar(e.message)); return h('div.plan', {}, h('p', {}, 'Abriendo la ficha…')); }
-  const v = f ?? { datos: [], colores: {}, alts: [] };
-  const campo = (n, rotulo, valor, tope, largo) => h('label', {}, h('span', {}, rotulo), h(largo ? 'textarea' : 'input', { name: n, value: valor ?? '', maxlength: tope, rows: largo ? 4 : null, spellcheck: 'true', lang: 'es', required: ['titulo', 'sub', 'texto', 'stack'].includes(n) }));
-  const datos = [0, 1, 2].map((i) => v.datos?.[i] ?? { nombre: '', valor: '' });
-  const color = (n, r) => h('label.color', {}, h('span', {}, r), h('input', { type: 'color', name: n, value: v.colores?.[n] || { fondo: '#101114', tinta: '#f1f1ef', acento: '#56e3c4' }[n] }));
-  return h('form.ficha', { autocomplete: 'off', oninput: () => { tocada = true; }, onsubmit: intenta(async (e) => {
-    e.preventDefault();
-    const d = Object.fromEntries(new FormData(e.target));
-    const r = await pide('/api/ficha', { carpeta: p.carpeta, ficha: { ...v, ...d, app: Boolean(d.app), seccion: d.juego ? 'juegos' : 'productos', datos: [0, 1, 2].map((i) => ({ nombre: d[`dn${i}`], valor: d[`dv${i}`] })), colores: { fondo: d.fondo, tinta: d.tinta, acento: d.acento } } });
-    estado.fichas.set(p.carpeta, r.ficha); ponerProyecto(r.proyecto); estado.panel = 'tarjeta'; pintarDetalle();
-  }) },
-  !f && h('p', {}, 'Todavía no hay textos. Claude los redacta al publicar, o puedes escribirlos tú.'),
-  h('div.dos', {}, campo('titulo', 'Título', v.titulo, 32), campo('categoria', 'Qué es', v.categoria, 48)),
-  campo('sub', 'Titular', v.sub, 70), campo('texto', 'Descripción', v.texto, 320, true),
-  h('fieldset', {}, h('legend', {}, 'Datos'), datos.map((d, i) => h('div.dato', {}, h('input', { name: `dn${i}`, value: d.nombre, 'aria-label': `Nombre del dato ${i + 1}`, maxlength: 20 }), h('input', { name: `dv${i}`, value: d.valor, 'aria-label': `Valor del dato ${i + 1}`, maxlength: 180 })))),
-  campo('stack', 'Stack', v.stack, 130), campo('repo', 'Descripción en GitHub', v.repo, 180),
-  h('div.colores', {}, color('fondo', 'Fondo'), color('tinta', 'Tinta'), color('acento', 'Acento'), h('label.marca', {}, h('input', { type: 'checkbox', name: 'app', value: '1', checked: v.app }), h('span', {}, 'Es una app de escritorio')),
-    h('label.marca', {}, h('input', { type: 'checkbox', name: 'juego', value: '1', checked: v.seccion === 'juegos' }), h('span', {}, 'Va en Juegos'))),
-  h('div.pie', {}, h('button.boton.fuerte', { type: 'submit' }, 'Guardar y ver la tarjeta'), !enMarcha() && h('button.boton', { type: 'button', onclick: () => publicar(p, ['ficha']) }, f ? 'Volver a redactar con Claude' : 'Redactar con Claude')));
-}
-
-function panelTarjeta(p) {
-  const con = h('div.vistas');
-  if (p.gestionada && p.redactada) {
-    const marco = h('iframe', { ...(DEMO ? { srcdoc: DEMO.previa(p) } : { src: `/previa?carpeta=${encodeURIComponent(p.carpeta)}&v=${Date.now()}` }), title: `Vista previa de la tarjeta de ${p.nombre}`, tabindex: -1 });
-    const caja = h('div.previa', {}, marco);
-    new ResizeObserver(([e]) => { const k = e.contentRect.width / 1240; marco.style.transform = `scale(${k})`; caja.style.height = `${Math.round((marco.dataset.alto || 700) * k)}px`; }).observe(caja);
-    marco.addEventListener('load', () => { const a = marco.contentDocument?.querySelector('main')?.offsetHeight; if (a) { marco.dataset.alto = a; marco.style.height = `${a}px`; caja.style.height = `${Math.round(a * caja.clientWidth / 1240)}px`; } });
-    con.append(caja, h('p.nota', {}, p.pasos.tarjeta.estado === 'hecho' ? 'Así queda con los textos guardados. «Repetir» en Tarjeta la actualiza en el portfolio.' : 'Así saldrá en la portada.'));
-  }
-  const fotos = p.imagenes.map((s) => (/^https?:/.test(s) ? s : s.startsWith('/') || DEMO ? s : `/portfolio/${s}`));
-  con.append(...fotos.map((s, i) => h('img', { src: s, alt: `Captura ${i + 1} de ${p.nombre}`, loading: 'lazy', style: `--i:${i}` })));
-  if (!con.childElementCount) con.append(h('p', {}, p.pasos.tarjeta.estado === 'hecho' ? 'La tarjeta ya está en el portfolio y no lleva capturas.' : 'Aquí verás la tarjeta y las capturas en cuanto existan.'));
-  return con;
-}
-
-function pintarPanel() {
-  const p = elegido(), sitio = $('#panel');
-  if (!p || !sitio) return;
-  for (const b of document.querySelectorAll('[data-panel]')) b.setAttribute('aria-selected', b.dataset.panel === estado.panel), b.tabIndex = b.dataset.panel === estado.panel ? 0 : -1;
-  sitio.setAttribute('aria-labelledby', `tab-${estado.panel}`);
-  sitio.replaceChildren({ consola: panelConsola, ficha: panelFicha, tarjeta: panelTarjeta }[estado.panel](p));
-  if (estado.panel === 'consola') { const r = $('.registro', sitio); if (r) r.scrollTop = r.scrollHeight; }
-}
-
-// El nombre se descifra al elegirlo con el ratón. Con teclado cambia al instante.
-function descifrar(e, texto) {
-  if (calma.matches) { e.textContent = texto; return; }
-  const signos = '/\\|-_=+*<>[]', inicio = performance.now(), dura = 280;
-  (function paso(t) {
-    if (!e.isConnected) return;
-    const n = Math.floor(Math.min(1, (t - inicio) / dura) * texto.length);
-    e.textContent = texto.slice(0, n) + [...texto.slice(n)].map((x) => (x === ' ' ? ' ' : signos[Math.floor(Math.random() * signos.length)])).join('');
-    if (n < texto.length) requestAnimationFrame(paso);
-  })(inicio);
-}
-
-function pintarDetalle({ raton } = {}) {
-  tocada = false;
-  const p = elegido(), d = $('#detalle');
-  if (!p) { d.replaceChildren(); return; }
-  const t = suTrabajo(p), corre = t?.estado === 'en marcha', otro = enMarcha() && !corre, activo = document.activeElement, llave = d.contains(activo) ? activo.getAttribute('aria-label') ?? activo.id : null;
-  const nombre = h('span', { 'aria-hidden': true }, p.nombre);
-  const pestana = (k, r) => h('button', { type: 'button', role: 'tab', id: `tab-${k}`, 'data-panel': k, 'aria-controls': 'panel', onclick: () => { estado.panel = k; pintarPanel(); }, onkeydown: (e) => {
-    const o = ['consola', 'ficha', 'tarjeta'], i = o.indexOf(k) + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] ?? 0);
-    if (o[i] !== k) { e.preventDefault(); estado.panel = o[(i + 3) % 3]; pintarPanel(); $(`#tab-${estado.panel}`).focus(); }
-  } }, r);
-  d.replaceChildren(
-    h('div.ficha-proyecto', {},
-      h('button.volver', { type: 'button', onclick: () => { document.body.classList.remove('abierto'); $(`#lista [aria-current]`)?.focus(); } }, 'Volver a la lista'),
-      h('h2', {}, h('span.oculto', {}, p.nombre), nombre),
-      h('p.resumen', {}, p.resumen || 'Sin descripción todavía.'),
-      h('div.mando', {},
-        corre ? h('button.boton.parar', { type: 'button', id: 'principal', onclick: intenta(() => pide('/api/parar', {})) }, 'Parar')
-          : p.faltan.length && !p.fuera ? h('button.boton.fuerte', { type: 'button', id: 'principal', disabled: otro, onclick: () => publicar(p) }, 'Publicar') : h('p.listo', {}, icono(p.fuera ? 'noaplica' : 'hecho'), p.fuera ? 'Apartado' : 'Publicado'),
-        corre ? h('p', { role: 'status' }, `${PASOS[t.pasos.find((x) => x.estado === 'en marcha')?.paso] ?? 'Preparando'}: paso ${Math.min(t.pasos.length, t.pasos.filter((x) => x.estado === 'hecho').length + 1)} de ${t.pasos.length}`)
-          : otro ? h('p', {}, `Se está publicando ${estado.trabajo.nombre}.`)
-            : t?.error ? h('p.error', { role: 'alert' }, t.error)
-              : p.faltan.length && !p.fuera ? h('p', {}, p.faltan.length === 1 ? 'Le falta un paso.' : `Le faltan ${p.faltan.length} pasos.`) : null),
-      h('ol.pasos', {}, CLAVES.map((k) => filaPaso(p, k))),
-      h('details.opciones', {}, h('summary', {}, 'Opciones del proyecto'),
-        h('form', { onsubmit: (e) => { e.preventDefault(); intenta(() => cambiar(p, { slug: e.target.slug.value.trim() }))(); } }, h('label', {}, h('span', {}, 'Dirección: /proyecto/'), h('input', { name: 'slug', value: p.slug, spellcheck: 'false', maxlength: 49 })), h('button.chico', { type: 'submit' }, 'Guardar')),
-        p.gestionada && h('form', { onsubmit: (e) => { e.preventDefault(); intenta(() => cambiar(p, { captura: e.target.captura.value.trim() }))(); } }, h('label', {}, h('span', {}, 'Capturar desde: …/'), h('input', { name: 'captura', value: p.captura, placeholder: 'la portada', spellcheck: 'false', maxlength: 80 })), h('button.chico', { type: 'submit', 'aria-label': 'Guardar la ruta de las capturas' }, 'Guardar')),
-        p.pasos.repo.estado === 'falta' && h('label.marca', {}, h('input', { type: 'checkbox', checked: p.privado, onchange: (e) => intenta(() => cambiar(p, { privado: e.target.checked }))() }), h('span', {}, 'Crear el repositorio privado')),
-        h('button.chico', { type: 'button', onclick: intenta(() => cambiar(p, { fuera: !p.fuera })) }, p.fuera ? 'Devolver a la lista' : 'Apartar: no es para el portfolio'))),
-    h('div.salida', {}, h('div.pestanas', { role: 'tablist', 'aria-label': 'Detalle' }, pestana('consola', 'Consola'), pestana('ficha', 'Ficha'), pestana('tarjeta', 'Tarjeta')), h('div.panel', { id: 'panel', role: 'tabpanel' })));
-  pintarPanel();
-  if (llave) (d.querySelector(`[aria-label="${CSS.escape(llave)}"]`) ?? document.getElementById(llave))?.focus();
-  if (raton) descifrar(nombre, p.nombre);
-}
-
-// Mientras hay algo escrito sin guardar, lo que llega del servidor no rehace el formulario.
-let tocada = false;
-function pintarTodo() { pintarCabeza(); pintarTelar(); pintarLista(); pintarDetalle(); }
-
-// ---------------------------------------------------------------- Acciones
-
-function elegir(id, { raton, abrir } = {}) {
-  const abiertas = $('.opciones')?.open;
-  estado.elegido = id; estado.panel = 'consola';
-  telar.elegir(id); pintarCabeza(); pintarTelar(); pintarLista(); pintarDetalle({ raton });
-  if (abiertas) $('.opciones').open = false;
-  $(`#lista [data-id="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' });
-  if (abrir) { document.body.classList.add('abierto'); if (matchMedia('(max-width: 820px)').matches) { $('#detalle').focus({ preventScroll: true }); scrollTo(0, 0); } }
-  if (!DEMO) history.replaceState(null, '', `#${encodeURIComponent(id)}`);
-}
-function ponerProyecto(p) {
-  const i = estado.proyectos.findIndex((x) => x.carpeta === p.carpeta);
-  if (i >= 0) estado.proyectos[i] = p;
-  pintarCabeza(); pintarTelar(); pintarLista();
-}
-async function cambiar(p, cambios) { const n = await pide('/api/proyecto', { carpeta: p.carpeta, cambios }); ponerProyecto(n); if ('fuera' in cambios) asegurar(); pintarDetalle(); }
-const publicar = intenta(async (p, pasos) => { estado.panel = 'consola'; estado.trabajo = await pide('/api/publicar', { carpeta: p.carpeta, pasos }); pintarTodo(); });
-function asegurar() { const l = visibles(); if (!l.some((p) => p.carpeta === estado.elegido)) { estado.elegido = l[0]?.carpeta ?? null; telar.elegir(estado.elegido); } }
-const revisar = intenta(async (fresco) => {
-  estado.revisando = true; pintarCabeza();
-  try { recibir(await pide('/api/revisar', { fresco })); } finally { estado.revisando = false; pintarCabeza(); }
-});
-function recibir(r) {
-  Object.assign(estado, { proyectos: r.proyectos, cuando: r.cuando, avisoGithub: r.avisoGithub });
-  if (!elegido()) { const pedido = decodeURIComponent(location.hash.slice(1)), p = r.proyectos.find((x) => x.carpeta === pedido); if (p) { estado.elegido = p.carpeta; estado.filtro = grupo(p); } else asegurar(); telar.elegir(estado.elegido); requestAnimationFrame(() => $('#lista [aria-current]')?.scrollIntoView({ block: 'nearest' })); }
-  pintarCabeza(); pintarTelar(); pintarLista(); if (!tocada) pintarDetalle();
-}
-
-for (const b of document.querySelectorAll('[data-filtro]')) b.addEventListener('click', () => { estado.filtro = b.dataset.filtro; asegurar(); pintarTodo(); $('.lista').scrollTop = 0; });
-$('#buscar').addEventListener('input', (e) => { estado.busca = e.target.value; asegurar(); pintarTodo(); });
-$('#revisar').addEventListener('click', () => revisar(true));
-document.addEventListener('keydown', (e) => {
-  if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#buscar').focus(); }
-  const b = document.activeElement?.closest?.('#lista button');
-  if (b && ['ArrowDown', 'ArrowUp'].includes(e.key)) { const o = (e.key === 'ArrowDown' ? b.parentElement.nextElementSibling : b.parentElement.previousElementSibling)?.firstElementChild; if (o) { e.preventDefault(); o.focus(); } }
-});
-let enPausa = false;
-const pausar = (v) => { enPausa = v; telar.pausar(v); $('#pausa span').textContent = v ? 'Reanudar' : 'Pausar'; $('#pausa path').setAttribute('d', v ? 'M5 3v10l8-5z' : 'M5 3v10M11 3v10'); try { localStorage.pausa = v ? '1' : ''; } catch { /* sin almacenamiento */ } };
-$('#pausa').addEventListener('click', () => pausar(!enPausa));
-try { if (localStorage.pausa) pausar(true); } catch { /* sin almacenamiento */ }
-
-function ponerTrabajo(t) {
-  const antes = estado.trabajo, p = estado.proyectos.find((x) => x.carpeta === t.carpeta);
-  if (antes?.carpeta === t.carpeta) t.pasos.forEach((x) => { if (x.estado === 'hecho' && antes.pasos.find((y) => y.paso === x.paso)?.estado !== 'hecho') telar.cerrar(t.carpeta, CLAVES.indexOf(x.paso)); });
-  estado.trabajo = t;
-  const vivo = t.estado === 'en marcha' && t.pasos.find((x) => x.estado === 'en marcha');
-  telar.trabajar(vivo ? { id: t.carpeta, paso: CLAVES.indexOf(vivo.paso) } : null);
-  document.title = t.estado === 'en marcha' ? `Publicando ${t.nombre}` : 'Publicador';
-  if (t.pasos.some((x) => x.paso === 'ficha' && x.estado === 'hecho')) estado.fichas.delete(t.carpeta);
-  if (p) { pintarLista(); if (!tocada || estado.elegido === t.carpeta) pintarDetalle(); }
-}
-addEventListener('hashchange', () => { const p = estado.proyectos.find((x) => x.carpeta === decodeURIComponent(location.hash.slice(1))); if (p && p.carpeta !== estado.elegido) { estado.filtro = grupo(p); elegir(p.carpeta); } });
-const eventos = DEMO?.eventos ?? new EventSource('/api/eventos');
-eventos.addEventListener('trabajo', (e) => ponerTrabajo(JSON.parse(e.data)));
-eventos.addEventListener('proyecto', (e) => { ponerProyecto(JSON.parse(e.data)); });
-eventos.addEventListener('linea', (e) => {
-  const l = JSON.parse(e.data), r = estado.elegido === estado.trabajo?.carpeta && $('.registro');
-  if (estado.trabajo) estado.trabajo.lineas.push(l);
-  if (r) { const abajo = r.scrollHeight - r.scrollTop - r.clientHeight < 60; r.append(filaLinea(l)); if (abajo) r.scrollTop = r.scrollHeight; }
-});
-
-intenta(async () => {
-  const e = await pide('/api/estado');
-  Object.assign(estado, { cuenta: e.cuenta, dominio: e.dominio });
-  if (e.revision) recibir(e.revision); else pintarTodo();
-  if (e.trabajo) { if (e.trabajo.estado === 'en marcha') estado.elegido = e.trabajo.carpeta; ponerTrabajo(e.trabajo); telar.elegir(estado.elegido); }
-  await revisar(false);
-})();
-setInterval(pintarCabeza, 60_000);
-addEventListener('beforeunload', (e) => { if (tocada) e.preventDefault(); });
+    </div>
+</article>
+</div></main></html>`};var _a=864e5,L="hecho",w="falta",Oe="noaplica",Ue={repo:{hecho:"P\xFAblico",falta:"Sin Git ni repositorio"},demo:{falta:"Tiene una web sin desplegar",noaplica:"No tiene una web que desplegar"},capturas:{hecho:"5 im\xE1genes",falta:"Ninguna en el portfolio"},ficha:{hecho:"Texto y 2 datos",falta:"Sin textos"},tarjeta:{hecho:"En la portada",falta:"No sale en el portfolio"}},Ee=ha,va=e=>({...Ee.muestra,titulo:e}),Pe=new Map;function ae(e,a,n,o){let r=e.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-"),l=c=>{let s=n[M.indexOf(c)]??w;return{estado:s,nota:c==="demo"&&s===L?`ejemplo.dev/${r}`:Ue[c][s]??"",avisos:[],url:null}};return Je({carpeta:r,slug:r,nombre:e,resumen:o,fecha:Date.now()-a*_a,mensaje:"\xDAltimos retoques",fuera:!1,privado:!1,noAplica:[],captura:"",imagenes:[],git:{rama:"main",sinGuardar:0},faltan:[],redactada:!1,gestionada:!0,pasos:{repo:l("repo"),demo:l("demo"),capturas:l("capturas"),ficha:l("ficha"),tarjeta:l("tarjeta")}})}function Je(e){return e.faltan=M.filter(a=>e.pasos[a].estado===w),e.redactada=e.pasos.ficha.estado===L,e.redactada&&!Pe.has(e.carpeta)&&Pe.set(e.carpeta,Ee[e.slug]??va(e.nombre)),e.pasos.capturas.estado===L&&(e.imagenes=[Ee[e.slug]?`media/${e.slug}/vista.webp`:"media/muestra/vista.webp"]),e}var Ve=[ae("Marea",.02,[w,w,w,w,w],"La marea del d\xEDa en tu cala, tambi\xE9n sin cobertura."),ae("Taller",2,[L,L,w,w,w],"Agenda de reparaciones para un taller de bicis."),ae("Eco",5,[w,Oe,w,w,w],"Grabadora de voz para Windows que transcribe sin conexi\xF3n."),ae("Bit\xE1cora",9,[w,L,L,L,L],"Diario de a bordo con mapa y partes del tiempo."),ae("Umbral",14,[L,w,w,w,w],"Simulador de luz natural para habitaciones."),...["Abaco","Br\xFAjula","Cantera","D\xE1rsena","Espiga","Fanal","Glaciar","Hangar","Istmo","Jarcia","Kiosco","Lienzo","Molino","N\xF3mada","Olivar","P\xE9rtiga","Quilla","Rosca","Salina","Trama","Urdimbre","Vereda","Yunque","Zagu\xE1n"].map((e,a)=>ae(e,20+a*9,[L,a%7===3?Oe:L,L,L,L],"Proyecto de ejemplo, ya publicado."))],Ce={},B=e=>structuredClone(e),Ie=e=>{let a=Ve.find(n=>n.carpeta===e);if(!a)throw new Error("Ese proyecto no est\xE1 en la demo.");return a},de=null,We=!1,Ya={repo:e=>["git init","Busca claves y archivos demasiado grandes","Guarda los archivos en un commit",`Crea ejemplo/${e.slug}, p\xFAblico, y sube el c\xF3digo`],demo:e=>["npm run build","18 archivos preparados para Cloudflare","wrangler deploy",`Espera a que responda ejemplo.dev/${e.slug}`,"La demo responde"],capturas:()=>["Abre la demo en Chrome","Escritorio, primera pantalla","Escritorio, al 38 % de la p\xE1gina","M\xF3vil","Imagen para compartir"],ficha:e=>["Claude est\xE1 leyendo el proyecto",`\xAB${e.nombre}\xBB: ${(Ee[e.slug]??va(e.nombre)).sub}`],tarjeta:()=>["Pone el portfolio al d\xEDa","Tarjeta colocada en la portada","Sube el portfolio","Publicada"]},Be=e=>new Promise(a=>setTimeout(a,e));async function Za(e,a){let n=()=>Ce.trabajo?.(B(e));for(let o of e.pasos){o.estado="en marcha",n();for(let r of Ya[o.paso](a)){if(await Be(o.paso==="ficha"?1500:620),We){Object.assign(e,{estado:"parado",fin:Date.now(),error:"Parado por ti. Lo que ya estaba hecho se queda hecho."}),n();return}let l={t:Date.now(),paso:o.paso,texto:r};e.lineas.push(l),Ce.linea?.(l)}await Be(500),a.pasos[o.paso]={...a.pasos[o.paso],estado:L,nota:o.paso==="demo"?`ejemplo.dev/${a.slug}`:Ue[o.paso].hecho??""},Je(a),o.estado="hecho",Ce.proyecto?.(B(a)),n()}Object.assign(e,{estado:"hecho",fin:Date.now()}),n()}var Qa=async()=>{},Xa={demo:!0,estado:async()=>({revision:B({proyectos:Ve,cuando:Date.now(),avisoGithub:null}),trabajo:null,version:"demo",ajustes:{listo:!0,raiz:"C:\\proyectos",cuenta:"ejemplo",portfolio:"C:\\proyectos\\portfolio",dominio:"https://ejemplo.dev",zona:"ejemplo.dev",textos:"claude"}}),revisar:async()=>(await Be(900),B({proyectos:Ve,cuando:Date.now(),avisoGithub:null})),publicar:async(e,a)=>{if(de?.estado==="en marcha")throw new Error(`Se est\xE1 publicando ${de.nombre}. Espera a que termine.`);let n=Ie(e),o=M.filter(r=>(a.length?a:n.faltan).includes(r));return We=!1,de={carpeta:e,nombre:n.nombre,estado:"en marcha",inicio:Date.now(),fin:null,error:null,lineas:[],pasos:o.map(r=>({paso:r,estado:"espera"}))},Za(de,n),B(de)},parar:async()=>{We=!0},cambiarProyecto:async(e,a)=>{let n=Object.assign(Ie(e),a);for(let o of M){let r=n.pasos[o];n.noAplica.includes(o)&&r.estado===w?n.pasos[o]={...r,estado:Oe,nota:"No aplica"}:!n.noAplica.includes(o)&&r.nota==="No aplica"&&(n.pasos[o]={...r,estado:w,nota:Ue[o].falta??""})}return B(Je(n))},leerFicha:async e=>B(Pe.get(e)??null),guardarFicha:async(e,a)=>(Pe.set(e,a),{ficha:B(a),proyecto:B(Object.assign(Ie(e),{redactada:!0}))}),previa:async e=>(Ge[e.slug]??Ge.muestra).replaceAll("%BASE%",new URL(".",location.href).href.replace(/\/$/,"")),imagen:e=>e,abrir:()=>{},guardarAjustes:async e=>e,entorno:async()=>({git:"2",gh:"2",node:"26",navegador:!0,github:"ejemplo"}),cloudflare:async()=>!0,mirarPortfolio:async()=>"propio",conectar:Qa,elegirCarpeta:async()=>null,al:(e,a)=>{Ce[e]=a}};ba(Xa);

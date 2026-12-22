@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0a0c10">
-  <meta name="llave" content="%LLAVE%">
   <title>Publicador</title>
-  <link rel="icon" href="/icono.svg" type="image/svg+xml">
-  <link rel="preload" href="/fuentes/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/estilo.css">
-  <script type="module" src="/app.js"></script>
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="preload" href="fuentes/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="app.js"></script>
 </head>
 <body>
   <a class="salto" href="#detalle">Ir al proyecto elegido</a>
@@ -26,6 +25,7 @@
       <span class="oculto">Buscar un proyecto</span><input id="buscar" type="search" placeholder="Buscar…" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd></label>
     <p id="revisado" role="status"></p>
     <button type="button" class="boton" id="revisar">Revisar</button>
+    <button type="button" class="boton" id="ajustar">Ajustes</button>
   </header>
 
   <section class="telar" aria-labelledby="telar-titulo">
@@ -41,6 +41,7 @@
     <nav class="lista" aria-label="Proyectos"><ul id="lista"></ul><p id="vacia" class="vacia" hidden></p></nav>
     <article id="detalle" class="detalle" tabindex="-1" aria-live="off"></article>
   </main>
+  <section id="ajustes" class="ajustes" aria-labelledby="ajustes-titulo" hidden></section>
   <div id="aviso" class="aviso" role="alert" hidden></div>
   <noscript>El Publicador necesita JavaScript.</noscript>
 </body>

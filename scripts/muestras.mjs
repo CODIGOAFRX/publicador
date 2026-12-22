@@ -1,9 +1,14 @@
-// Dibuja las capturas de los proyectos inventados de la demo y la imagen para compartir. Uso: node scripts/muestras.mjs
+// Prepara las imágenes y las tarjetas de la demo, y la imagen para compartir. Antes: cargo build --example motor.
+// Uso: node scripts/muestras.mjs [carpeta de capturas de repaso]
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve } from 'node:path';
-import { abrirNavegador } from '../src/capturas.js';
+import { execFileSync } from 'node:child_process';
+import { cpSync, mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { abrirNavegador } from './capturas.mjs';
 const web = resolve(import.meta.dirname, '../web');
 const curva = Array.from({ length: 145 }, (_, i) => `${i * 10},${(430 - Math.sin(i / 23) * 150 - Math.sin(i / 11.5 + 1) * 46).toFixed(1)}`).join(' ');
 const base = '<style>*{margin:0;box-sizing:border-box}body{width:1440px;height:900px;overflow:hidden;font-family:Georgia,serif}</style>';
@@ -21,6 +26,19 @@ try {
     const p = await c.pagina({ ancho: 1440, alto: 900, html }); mkdirSync(`${web}/demo/media/${n}`, { recursive: true });
     writeFileSync(`${web}/demo/media/${n}/vista.webp`, await p.foto('webp', 84)); await p.cerrar();
   }
+  // Las tarjetas de la demo las dibuja el motor de verdad, sobre un portfolio de mentira.
+  const t = mkdtempSync(join(tmpdir(), 'publicador-muestras-')), fichas = JSON.parse(await readFile(`${web}/../ui/src/demo/fichas.json`, 'utf8')), previas = {};
+  mkdirSync(join(t, 'datos', 'fichas'), { recursive: true }); mkdirSync(join(t, 'portfolio'), { recursive: true });
+  writeFileSync(join(t, 'portfolio', 'index.html'), '<div class="pareja-pc"></div>');
+  writeFileSync(join(t, 'datos', 'ajustes.json'), JSON.stringify({ raiz: join(t, 'code'), portfolio: join(t, 'portfolio'), cuenta: 'ejemplo', programas: { gh: [process.execPath, '-e', 'console.log("[]")'] } }));
+  for (const [n, f] of Object.entries(fichas)) {
+    mkdirSync(join(t, 'code', n), { recursive: true }); cpSync(`${web}/demo/media/${n}`, join(t, 'portfolio', 'media', n), { recursive: true }); writeFileSync(join(t, 'datos', 'fichas', `${n}.json`), JSON.stringify(f));
+    const s = execFileSync(join(process.env.CARGO_TARGET_DIR ?? resolve(web, '../app/target'), 'debug', 'examples', 'motor.exe'), ['previa', n], { env: { ...process.env, PUBLICADOR_DATOS: join(t, 'datos') }, encoding: 'utf8' });
+    previas[n] = JSON.parse(s).bien.replaceAll('http://base', '%BASE%').replaceAll('src="/media/', 'src="media/');
+  }
+  rmSync(t, { recursive: true, force: true });
+  writeFileSync(`${web}/../ui/src/demo/previas.json`, JSON.stringify(previas));
+  execFileSync(process.execPath, [resolve(web, '../scripts/interfaz.mjs')]);
   // Publica Marea en la demo y retrata el momento en que trabaja en las capturas.
   const p = await c.pagina({ url: `http://127.0.0.1:${srv.address().port}/proyecto/publicador/demo/`, ancho: 1200, alto: 630 });
   await new Promise((r) => setTimeout(r, 2500));

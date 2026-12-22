@@ -1,0 +1,13 @@
+/* Tarjetas del Publicador. El programa rehace este archivo: para cambiar algo, hazlo en tu propia hoja de estilos. */
+.pub-tarjetas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 24px; }
+.pub-tarjeta { display: flex; flex-direction: column; overflow: hidden; border-radius: 10px; background: var(--pub-fondo); color: var(--pub-tinta); }
+.pub-tarjeta img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; object-position: left top; }
+.pub-tarjeta > div { display: flex; flex: 1; flex-direction: column; gap: 10px; padding: 24px; }
+.pub-tarjeta :is(h3, p) { margin: 0; color: inherit; text-align: left; }
+.pub-tarjeta h3 { font-size: 1.7rem; line-height: 1.1; overflow-wrap: anywhere; }
+.pub-tarjeta .pub-sub { font-size: 1.1rem; font-weight: 600; line-height: 1.35; }
+.pub-tarjeta p { font-size: 1rem; line-height: 1.55; }
+.pub-tarjeta .pub-stack { font-size: .85rem; color: var(--pub-suave); }
+.pub-tarjeta .pub-enlaces { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: auto; padding-top: 12px; }
+.pub-tarjeta a { color: var(--pub-tinta); font-weight: 600; text-decoration-color: var(--pub-acento); text-decoration-thickness: 2px; text-underline-offset: .3em; }
+.pub-tarjeta a:focus-visible { outline: 3px solid var(--pub-acento); outline-offset: 3px; }
