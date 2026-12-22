@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publicador · Acaba de publicar lo que ya está hecho</title>
+  <meta name="description" content="Un panel local que mira qué le falta a cada proyecto para estar publicado y hace los pasos: repositorio, demo, capturas, textos y tarjeta en el portfolio.">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c10">
+  <link rel="canonical" href="https://www.pedrogomez.dev/proyecto/publicador/">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="es_ES">
+  <meta property="og:site_name" content="Pedro Gómez">
+  <meta property="og:title" content="Publicador · Acaba de publicar lo que ya está hecho">
+  <meta property="og:description" content="Repositorio, demo, capturas, textos y tarjeta, con un botón. Pruébalo en el navegador.">
+  <meta property="og:url" content="https://www.pedrogomez.dev/proyecto/publicador/">
+  <meta property="og:image" content="https://www.pedrogomez.dev/proyecto/publicador/media/og.jpg">
+  <meta property="og:image:alt" content="El panel publicando un proyecto: el hilo elegido vibra en el paso en marcha">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="demo/fuentes/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="pagina.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="caja">
+  <a class="marca" href="#contenido"><img src="icono.svg" alt="" width="28" height="28">Publicador</a>
+  <nav aria-label="Enlaces"><a href="https://github.com/CODIGOAFRX/publicador">Código</a><a href="/#publicador">Pedro Gómez</a></nav>
+</header>
+<main id="contenido">
+  <section class="portada caja">
+    <h1>Acaba de publicar lo que ya está hecho.</h1>
+    <p>Un proyecto terminado todavía necesita repositorio, demo, capturas, textos y su sitio en el portfolio. Publicador mira qué le falta a cada uno y lo hace con un botón.</p>
+  </section>
+
+  <section class="demo" aria-label="Demo">
+    <iframe src="demo/" title="Demo interactiva de Publicador con proyectos inventados"></iframe>
+    <p class="caja">Es la interfaz de verdad con proyectos inventados: aquí no se publica nada. Pulsa «Publicar» en Marea. <a href="demo/">Abrir a pantalla completa</a></p>
+  </section>
+
+  <section class="caja" aria-labelledby="pasos">
+    <h2 id="pasos">Lo que hace cada paso</h2>
+    <dl class="pasos">
+      <div><dt>Repo</dt><dd>Busca claves en los archivos y en el historial, crea el repositorio en GitHub y sube el código.</dd></div>
+      <div><dt>Demo</dt><dd>Compila y despliega en Cloudflare. Si el proyecto es una web estática sin configurar, le monta su Worker y su ruta.</dd></div>
+      <div><dt>Capturas</dt><dd>Abre la demo en Chrome y la fotografía en escritorio, en móvil y en el formato que piden las redes.</dd></div>
+      <div><dt>Ficha</dt><dd>Claude lee el proyecto, sin permiso para tocarlo, y redacta los textos. Se corrigen viendo la tarjeta terminada.</dd></div>
+      <div><dt>Tarjeta</dt><dd>La coloca en su sección del portfolio, comprueba que los colores se leen y espera a verla publicada.</dd></div>
+    </dl>
+  </section>
+
+  <section class="caja dos" aria-labelledby="telar">
+    <h2 id="telar">El dibujo es el estado</h2>
+    <div>
+      <p>Cada hilo es un proyecto y cada columna, un paso. Los tramos hechos ondulan y los que faltan se quedan planos, así que lo pendiente se ve antes de leer nada. La señal corre por el hilo hasta chocar con lo primero que falta.</p>
+      <p>Nadie apunta ese estado a mano. Sale de Git, de GitHub, de la configuración de los Workers, del código del portfolio y de pedir cada web para ver si responde.</p>
+    </div>
+  </section>
+
+  <section class="caja dos" aria-labelledby="freno">
+    <h2 id="freno">Un botón que sabe parar</h2>
+    <div>
+      <p>No sube nada si encuentra algo que parece una clave, si un archivo no cabe en GitHub o si el portfolio tiene cambios a medio guardar. Un fallo deja hecho lo que ya estaba, y al repetir sigue desde ahí.</p>
+      <p>El servidor sólo escucha en el propio equipo y rechaza las órdenes que lleguen desde otra web.</p>
+    </div>
+  </section>
+
+  <section class="caja dos" aria-labelledby="dentro">
+    <h2 id="dentro">Por dentro</h2>
+    <div>
+      <p>Node sin una sola dependencia. Chrome se maneja hablando directamente su protocolo de depuración, y el telar es un Canvas de 2D que se detiene en segundo plano, tiene pausa y respeta el movimiento reducido.</p>
+      <p>Las pruebas publican proyectos inventados de principio a fin en una carpeta temporal, con sustitutos de GitHub, Cloudflare y Claude. El primer proyecto real fue <a href="/proyecto/vertigo/">Vértigo</a>: dos minutos y medio, de carpeta suelta a portada.</p>
+      <p>Está hecho para mi equipo y mi portfolio. Para usarlo en otro hay que cambiar las rutas y la plantilla de la tarjeta.</p>
+      <p><a class="boton" href="https://github.com/CODIGOAFRX/publicador">Ver el código en GitHub</a></p>
+    </div>
+  </section>
+</main>
+</body>
+</html>

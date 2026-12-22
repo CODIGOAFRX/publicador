@@ -1,0 +1,13 @@
+{
+  "name": "publicador",
+  "version": "1.0.0",
+  "description": "Dice qué le falta a cada proyecto para estar publicado y hace los pasos repetitivos.",
+  "author": "Pedro Gómez",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node src/servidor.js",
+    "test": "node tests/motor.test.js"
+  }
+}

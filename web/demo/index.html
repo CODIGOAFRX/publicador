@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0a0c10">
+  <meta name="llave" content="demo">
+  <title>Publicador · Demo con proyectos inventados</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="icono.svg" type="image/svg+xml">
+  <link rel="preload" href="fuentes/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="estilo.css">
+  <script type="module" src="datos-demo.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <a class="salto" href="#detalle">Ir al proyecto elegido</a>
+
+  <header class="cabeza">
+    <h1><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h9M18 8h9"/><circle cx="14" cy="8" r="3.5"/></svg>Publicador</h1>
+    <div class="filtros" role="group" aria-label="Qué proyectos ver">
+      <button type="button" data-filtro="faltan" aria-pressed="true">Por publicar <b></b></button>
+      <button type="button" data-filtro="hechos" aria-pressed="false">Publicados <b></b></button>
+      <button type="button" data-filtro="fuera" aria-pressed="false">Apartados <b></b></button>
+    </div>
+    <label class="buscar"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3.5 3.5"/></svg>
+      <span class="oculto">Buscar un proyecto</span><input id="buscar" type="search" placeholder="Buscar…" autocomplete="off" spellcheck="false"><kbd aria-hidden="true">/</kbd></label>
+    <p id="revisado" role="status"></p>
+    <button type="button" class="boton" id="revisar">Revisar</button>
+  </header>
+
+  <section class="telar" aria-labelledby="telar-titulo">
+    <h2 id="telar-titulo" class="oculto">Todos los proyectos, paso a paso</h2>
+    <p id="telar-resumen" class="oculto"></p>
+    <ol class="puertas" id="puertas"></ol>
+    <canvas id="lienzo" aria-hidden="true"></canvas>
+    <p id="etiqueta" class="etiqueta" aria-hidden="true" hidden></p>
+    <button type="button" class="pausa" id="pausa"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3v10M11 3v10"/></svg><span>Pausar</span><span class="oculto">&nbsp;el movimiento</span></button>
+  </section>
+
+  <main>
+    <nav class="lista" aria-label="Proyectos"><ul id="lista"></ul><p id="vacia" class="vacia" hidden></p></nav>
+    <article id="detalle" class="detalle" tabindex="-1" aria-live="off"></article>
+  </main>
+  <div id="aviso" class="aviso" role="alert" hidden></div>
+  <noscript>El Publicador necesita JavaScript.</noscript>
+</body>
+</html>
