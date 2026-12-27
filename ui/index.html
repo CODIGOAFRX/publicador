@@ -9,6 +9,7 @@
   <link rel="icon" href="icono.svg" type="image/svg+xml">
   <link rel="preload" href="fuentes/martian-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="estilo.css">
+  <link rel="stylesheet" href="transiciones.css">
   <script type="module" src="app.js"></script>
 </head>
 <body>
@@ -16,7 +17,7 @@
 
   <header class="cabeza">
     <h1><svg viewBox="0 0 28 16" aria-hidden="true"><path d="M1 8h9M18 8h9"/><circle cx="14" cy="8" r="3.5"/></svg>Publicador</h1>
-    <div class="filtros" role="group" aria-label="Qué proyectos ver">
+    <div class="filtros" data-barra="filtros" role="group" aria-label="Qué proyectos ver">
       <button type="button" data-filtro="faltan" aria-pressed="true">Por publicar <b></b></button>
       <button type="button" data-filtro="hechos" aria-pressed="false">Publicados <b></b></button>
       <button type="button" data-filtro="fuera" aria-pressed="false">Apartados <b></b></button>

@@ -55,11 +55,9 @@ svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; s
   border: 1px solid var(--borde);
   border-radius: 5px;
   background: transparent;
-  transition: transform 140ms var(--sale), background-color 140ms ease, border-color 140ms ease;
 }
 .boton { min-height: 36px; padding: 0 16px; font-weight: 500; }
 .chico { min-height: 28px; padding: 0 10px; font-size: 0.7rem; color: var(--suave); }
-.boton:active:not(:disabled), .chico:active { transform: scale(0.97); }
 .fuerte { background: var(--senal); border-color: var(--senal); color: #04211a; font-weight: 700; }
 .parar { border-color: var(--marcha); color: var(--marcha); }
 @media (hover: hover) and (pointer: fine) {
@@ -74,7 +72,7 @@ svg { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; s
 .cabeza h1 svg { width: 28px; color: var(--senal); }
 .cabeza h1 circle { stroke: var(--falta); }
 .filtros { display: flex; gap: 2px; }
-.filtros button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 5px; background: none; color: var(--suave); white-space: nowrap; transition: background-color 140ms ease, color 140ms ease; }
+.filtros button { min-height: 36px; padding: 0 12px; border: 0; border-radius: 5px; background: none; color: var(--suave); white-space: nowrap; }
 .filtros b { font-weight: 400; margin-left: 5px; color: var(--suave); }
 .filtros [aria-pressed=true] { background: var(--alto); color: var(--tinta); font-weight: 500; }
 .filtros [data-filtro=faltan] b { color: var(--falta); }
@@ -189,22 +187,18 @@ main { display: grid; grid-template-columns: 340px minmax(0, 1fr); min-height: 0
 .previa iframe { position: absolute; inset: 0 auto auto 0; width: 1240px; height: 700px; border: 0; transform-origin: 0 0; }
 .vistas img { display: block; width: 100%; height: auto; max-height: 460px; object-fit: contain; object-position: left; }
 
-.aviso { position: fixed; right: 20px; bottom: 20px; z-index: 10; display: flex; gap: 16px; align-items: center; max-width: min(520px, calc(100vw - 40px)); padding: 12px 16px; border: 1px solid var(--falta); border-radius: 6px; background: var(--alto); box-shadow: 0 12px 32px rgb(0 0 0 / 0.5); transition: opacity 200ms var(--sale), translate 200ms var(--sale); }
+.aviso { position: fixed; right: 20px; bottom: 20px; z-index: 10; display: flex; gap: 16px; align-items: center; max-width: min(520px, calc(100vw - 40px)); padding: 12px 16px; border: 1px solid var(--falta); border-radius: 6px; background: var(--alto); box-shadow: 0 12px 32px rgb(0 0 0 / 0.5); }
 .aviso button { min-height: 28px; border: 0; background: none; color: var(--falta); text-decoration: underline; text-underline-offset: 0.3em; }
-@starting-style { .aviso { opacity: 0; translate: 0 12px; } }
 
 @media (prefers-reduced-motion: no-preference) {
   .revisando .telar::after { animation: barrido 1.1s linear infinite; }
   [data-e=marcha] > .estado svg { animation: girar 700ms linear infinite; }
   [data-e=marcha]::after { animation: correr 1.2s linear infinite; }
   .vistas img { animation: escanear 520ms var(--sale) calc(var(--i) * 70ms) backwards; }
-  .registro p:last-child:not(:first-child) { animation: llegar 160ms var(--sale); }
 }
 @keyframes girar { to { rotate: 360deg; } }
 @keyframes correr { from { background-position: -60% 0; } to { background-position: 160% 0; } }
 @keyframes escanear { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
-@keyframes llegar { from { opacity: 0; translate: -6px 0; } }
-@media (prefers-reduced-motion: reduce) { :is(.boton, .chico):active { transform: none !important; } .aviso { transition: opacity 200ms ease; } @starting-style { .aviso { translate: none; } } }
 
 @media (max-width: 1180px) {
   .detalle { display: block; overflow: auto; }

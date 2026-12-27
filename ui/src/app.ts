@@ -2,6 +2,7 @@ import { abrirAjustes, cerrarAjustes, alConectar } from './ajustes';
 import { $, h, icono, mensaje, quiza, type Icono } from './dom';
 import { crearTelar } from './telar';
 import { CLAVES, PASOS, type Ajustes, type Cambios, type Clave, type Ficha, type Linea, type Proyecto, type Puente, type Revision, type Trabajo } from './tipos';
+import { mirar } from './transiciones';
 
 const DICE = { hecho: 'hecho', medias: 'a medias', falta: 'falta', noaplica: 'no aplica' };
 type Filtro = 'faltan' | 'hechos' | 'fuera';
@@ -217,7 +218,7 @@ function pintarDetalle({ raton = false } = {}) {
         p.gestionada && h('form', { onsubmit: (e: SubmitEvent) => { e.preventDefault(); void intenta(() => cambiar(p, { captura: valorDe(e, 'captura') }))(); } }, h('label', {}, h('span', {}, 'Capturar desde: …/'), h('input', { name: 'captura', value: p.captura, placeholder: 'la portada', spellcheck: 'false', maxlength: 80 })), h('button.chico', { type: 'submit', 'aria-label': 'Guardar la ruta de las capturas' }, 'Guardar')),
         p.pasos.repo.estado === 'falta' && h('label.marca', {}, h('input', { type: 'checkbox', checked: p.privado, onchange: (e: Event) => void intenta(() => cambiar(p, { privado: (e.target as HTMLInputElement).checked }))() }), h('span', {}, 'Crear el repositorio privado')),
         h('button.chico', { type: 'button', onclick: intenta(() => cambiar(p, { fuera: !p.fuera })) }, p.fuera ? 'Devolver a la lista' : 'Apartar: no es para el portfolio'))),
-    h('div.salida', {}, h('div.pestanas', { role: 'tablist', 'aria-label': 'Detalle' }, pestana('consola', 'Consola'), pestana('ficha', 'Ficha'), pestana('tarjeta', 'Tarjeta')), h('div.panel', { id: 'panel', role: 'tabpanel' })));
+    h('div.salida', {}, h('div.pestanas', { 'data-barra': 'pestanas', role: 'tablist', 'aria-label': 'Detalle' }, pestana('consola', 'Consola'), pestana('ficha', 'Ficha'), pestana('tarjeta', 'Tarjeta')), h('div.panel', { id: 'panel', role: 'tabpanel' })));
   pintarPanel();
   if (llave) (d.querySelector<HTMLElement>(`[aria-label="${CSS.escape(llave)}"]`) ?? document.getElementById(llave))?.focus();
   if (raton) descifrar(nombre, p.nombre);
@@ -318,5 +319,7 @@ export async function arrancar(p: Puente) {
     if (e.trabajo) ponerTrabajo(e.trabajo);
     await revisar(false);
   })();
+  mirar($('.filtros'));
+  mirar($('#detalle'));
   setInterval(pintarCabeza, 60_000);
 }
