@@ -109,7 +109,7 @@ function filaPaso(p: Proyecto, k: Clave) {
       h('p', {}, x.url && x.estado !== 'falta' ? enlace(x.url, x.nota) : x.nota),
       x.avisos.map((a) => h('p.nota', {}, a))),
     h('div.acciones', {},
-      !enMarcha() && !manual && (pend ? h('button.chico', { type: 'button', 'aria-label': `Hacer sólo ${PASOS[k]}`, onclick: () => publicar(p, [k]) }, 'Sólo este')
+      !enMarcha() && !manual && (pend ? h('button.chico', { type: 'button', 'aria-label': `Sólo este paso: ${PASOS[k]}`, onclick: () => publicar(p, [k]) }, 'Sólo este')
         : p.gestionada && x.estado === 'hecho' && ['capturas', 'tarjeta'].includes(k) && h('button.chico', { type: 'button', 'aria-label': `Repetir ${PASOS[k]}`, onclick: () => publicar(p, [k]) }, 'Repetir')),
       !enMarcha() && pend && h('button.chico', { type: 'button', 'aria-label': `${PASOS[k]} no aplica`, onclick: marca(true) }, 'No aplica'),
       !enMarcha() && p.noAplica.includes(k) && x.estado === 'noaplica' && h('button.chico', { type: 'button', 'aria-label': `${PASOS[k]} sí aplica`, onclick: marca(false) }, 'Sí aplica')));
