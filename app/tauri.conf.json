@@ -17,7 +17,7 @@
     "icon": ["icons/icon.ico", "icons/icon.png"],
     "publisher": "Pedro Gómez",
     "homepage": "https://www.pedrogomez.dev/proyecto/publicador/",
-    "copyright": "© 2026 Pedro Gómez. Licencia MIT.",
+    "copyright": "© 2027 Pedro Gómez. Licencia MIT.",
     "licenseFile": "../LICENSE",
     "shortDescription": "Publica tus proyectos con un botón",
     "longDescription": "Dice qué le falta a cada proyecto para estar publicado y lo publica con un botón.",
